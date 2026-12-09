@@ -2,10 +2,12 @@
 
 ## 1. Rôle dans le projet
 
-Le site vitrine est la façade publique d’InfoTools (mission 3 SLAM). Il utilise **la base MySQL commune**, dont le schéma est défini par les migrations du CRM web (dépôt `mohamed-ali-akir/infotools`, voir son `docs/SCHEMA-COMMUN.md`) :
+Le site vitrine est la façade publique d’InfoTools (mission 3 SLAM). Il utilise **la base commune**, dont le schéma est défini par les migrations du CRM web (dépôt `mohamed-ali-akir/infotools`, voir son `docs/SCHEMA-COMMUN.md`). Tant que le serveur de bases de données (partie SISR) n’est pas installé, cette base est le **fichier SQLite du CRM** (`database/database.sqlite`), auquel le site se branche par `DB_DATABASE` (chemin absolu). Le jour où le serveur MySQL existe, il suffit de changer le bloc `DB_*` du `.env` : le code est le même et il est testé sur les deux moteurs.
+
+De même, le CRM simule l’annuaire Active Directory (comptes de démonstration) tant que le vrai n’est pas installé. Le site n’a pas de connexion : il n’utilise pas l’annuaire, seulement les comptes déjà enregistrés dans `users`.
 
 ```
-Visiteur ──► Site vitrine (Laravel) ──► MySQL commune ◄── CRM web Laravel / CRM C# (vues)
+Visiteur ──► Site vitrine (Laravel) ──► base commune ◄── CRM web Laravel / CRM C# (vues)
                  │ SELECT products                       │ gère products, clients, appointments
                  │ INSERT appointment_requests           │ le responsable affecte les demandes
                  └ INSERT audit_logs                     └ écrit aussi dans audit_logs (même format)
@@ -72,7 +74,9 @@ Créée par `2026_12_09_000001_create_appointment_requests_table`, comme le reco
 | assigned_user_id | FK users, nullable | commercial choisi par le responsable |
 | appointment_id | FK appointments, nullable | RDV créé dans le CRM à partir de la demande |
 
-Droits MySQL conseillés pour le compte du site : `SELECT` sur `products` et `users`, `INSERT` sur `appointment_requests` et `audit_logs`.
+Avec SQLite, les deux applications partagent un fichier : le site attend jusqu’à 5 s (`busy_timeout`) si le CRM est en train d’écrire. Quand le CRM relance `migrate:fresh --seed`, la table `appointment_requests` est supprimée : relancer alors `php artisan migrate` côté site.
+
+Droits MySQL conseillés pour le compte du site (base sur serveur) : `SELECT` sur `products` et `users`, `INSERT` sur `appointment_requests` et `audit_logs`.
 
 ## 4. Journal d’audit
 
@@ -95,18 +99,18 @@ Les requêtes d’analyse (`docs/requetes-analyse-audit.sql`) portent sur le jou
 | Affectation de masse | Seuls les champs validés sont enregistrés ; `status` et `assigned_user_id` sont imposés par le contrôleur |
 | Spam | Champ piège `website` invisible, limite de 5 envois par minute (HTTP 429) |
 | Intégrité | Demande et ligne d’audit écrites dans une même transaction |
-| Moindre privilège | Compte MySQL du site limité à la lecture du catalogue et à l’insertion des demandes et du journal |
+| Moindre privilège | Sur serveur MySQL : compte du site limité à la lecture du catalogue et à l’insertion des demandes et du journal (en SQLite, droits du fichier au niveau du système) |
 | Configuration | `.env` exclu du dépôt ; en production `APP_DEBUG=false` |
 
 ## 6. Déploiement sur le serveur web de la DMZ
 
-1. Installer PHP 8.4 (extensions `pdo_mysql`, `mbstring`, `xml`), Composer et un serveur web (Apache ou Nginx) dont la racine pointe sur `public/`.
+1. Installer PHP 8.4 (extensions `pdo_sqlite` ou `pdo_mysql`, `mbstring`, `xml`), Composer et un serveur web (Apache ou Nginx) dont la racine pointe sur `public/`.
 2. Déposer le projet, puis `composer install --no-dev --optimize-autoloader`.
-3. Copier `.env.example` en `.env` ; renseigner l’adresse du serveur MySQL, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` ; puis `php artisan key:generate`.
+3. Copier `.env.example` en `.env` ; renseigner la base (chemin du fichier SQLite du CRM, ou adresse du serveur MySQL quand il existe), `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` ; puis `php artisan key:generate`.
 4. Lancer `php artisan migrate --force` sur la base commune : seule la table `appointment_requests` est créée. **Ne jamais lancer `migrate:fresh` sur cette base**, car la commande supprime aussi les tables du CRM.
 5. Lancer `php artisan config:cache`, `php artisan route:cache` et `php artisan view:cache`.
-6. Donner au serveur web les droits d’écriture sur `storage/` et `bootstrap/cache/`.
-7. Ouvrir le port 3306 du serveur MySQL au seul serveur web de la DMZ (routeur filtrant).
+6. Donner au serveur web les droits d’écriture sur `storage/` et `bootstrap/cache/` (et, en SQLite, sur le fichier de base et son dossier).
+7. Avec un serveur MySQL : ouvrir son port 3306 au seul serveur web de la DMZ (routeur filtrant).
 
 Les assets compilés sont livrés dans `public/build` ; `npm run build` n’est nécessaire qu’après une modification du CSS ou du JS.
 

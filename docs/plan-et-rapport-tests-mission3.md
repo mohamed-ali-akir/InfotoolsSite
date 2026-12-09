@@ -88,4 +88,4 @@ php artisan test --coverage
 php artisan test
 ```
 
-Les tests utilisent une base SQLite en mémoire (`phpunit.xml`) : ils ne touchent pas la base MySQL.
+Les tests utilisent une base SQLite en mémoire (`phpunit.xml`) : ils ne touchent pas la base commune (fichier SQLite du CRM ou MySQL).

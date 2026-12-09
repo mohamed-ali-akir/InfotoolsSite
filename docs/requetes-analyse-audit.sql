@@ -10,7 +10,7 @@
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- Version MySQL / MariaDB (base de production partagée avec le CRM)
+-- Version MySQL / MariaDB (serveur commun, quand il sera installé)
 -- ---------------------------------------------------------------------
 
 -- Requête 1 : rendez-vous modifiés plus de 2 fois dans la même semaine
@@ -38,7 +38,7 @@ FROM audit_logs
 ORDER BY id;
 
 -- ---------------------------------------------------------------------
--- Version SQLite (essai local, DB_CONNECTION=sqlite)
+-- Version SQLite (base actuelle, fichier partagé avec le CRM)
 -- YEARWEEK n'existe pas en SQLite : on utilise strftime('%Y-%W').
 -- ---------------------------------------------------------------------
 

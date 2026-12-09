@@ -9,7 +9,7 @@ on:
 
 jobs:
   tests:
-    name: PHP 8.4 – SQLite et MySQL 8.4
+    name: PHP 8.4 – SQLite, MySQL 8.4 et base commune du CRM
     runs-on: ubuntu-latest
 
     services:
@@ -39,7 +39,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: mbstring, xml, pdo_mysql, pdo_sqlite
+          extensions: mbstring, xml, pdo_mysql, pdo_sqlite, ldap
           coverage: pcov
 
       - name: Versions
@@ -96,6 +96,45 @@ jobs:
         run: |
           sed -n '/Version MySQL/,/Version SQLite/p' docs/requetes-analyse-audit.sql > /tmp/requetes.sql
           mysql -h 127.0.0.1 -uinfotools -pci-password --default-character-set=utf8mb4 -t infotools_crm < /tmp/requetes.sql | head -30
+
+      # Situation actuelle de l'équipe : le CRM tourne sur un fichier SQLite,
+      # créé par ses propres migrations et son jeu d'essai ; le site s'y branche.
+      - name: Base commune SQLite – le CRM crée sa base
+        working-directory: crm
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env && php artisan key:generate
+          php -r "touch('database/database.sqlite');"
+          php artisan migrate:fresh --seed --force
+
+      - name: Base commune SQLite – migration du site (seule appointment_requests doit être créée)
+        run: |
+          export DB_CONNECTION=sqlite DB_DATABASE="$GITHUB_WORKSPACE/crm/database/database.sqlite"
+          php artisan migrate --force | tee /tmp/migrate-sqlite.log
+          test "$(grep -c DONE /tmp/migrate-sqlite.log)" -eq 1
+          grep -q create_appointment_requests_table /tmp/migrate-sqlite.log
+          php artisan db:seed --class=AppointmentRequestSeeder --force
+
+      - name: Base commune SQLite – prix du catalogue, journal et requêtes d'analyse
+        run: |
+          export DB_CONNECTION=sqlite DB_DATABASE="$GITHUB_WORKSPACE/crm/database/database.sqlite"
+          php artisan serve --port=8001 > /tmp/serve-sqlite.log 2>&1 &
+          sleep 3
+          curl -sf http://127.0.0.1:8001/ > /tmp/accueil-sqlite.html
+          grep -oE '[0-9 ]+,[0-9]{2} €' /tmp/accueil-sqlite.html
+          grep -q '390,00 €' /tmp/accueil-sqlite.html
+          ! grep -q '>0,00 €' /tmp/accueil-sqlite.html
+          curl -sf http://127.0.0.1:8001/produits/IT-CRM-PRO | grep -q '390,00 €'
+          command -v sqlite3 || sudo apt-get install -y sqlite3
+          sqlite3 -header -column "$DB_DATABASE" "SELECT table_name, action, COUNT(*) AS lignes FROM audit_logs GROUP BY table_name, action ORDER BY table_name, action;"
+          sed -n '/Version SQLite/,$p' docs/requetes-analyse-audit.sql > /tmp/requetes-sqlite.sql
+          sqlite3 -header -column "$DB_DATABASE" < /tmp/requetes-sqlite.sql
+
+      - name: Base commune SQLite – le CRM n'est pas dérangé par la table du site
+        working-directory: crm
+        run: |
+          php artisan migrate --force | tee /tmp/migrate-crm.log
+          grep -qi "nothing to migrate" /tmp/migrate-crm.log
 
       - name: Couverture (minimum exigé 60 %)
         run: php artisan test --coverage --min=60

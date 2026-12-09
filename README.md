@@ -10,7 +10,7 @@ Site internet de présentation de la société **InfoTools**, éditeur de logici
 - chaque demande déposée est journalisée dans `audit_logs`, le journal commun aux quatre applications (`INSERT`, avec l’adresse IP) ;
 - validation côté serveur de l’e-mail, du téléphone et du message, doublée d’une aide à la saisie en JavaScript.
 
-Technologies : HTML (gabarits Blade), CSS (Tailwind CSS), JavaScript, PHP 8.4 / Laravel 13, MySQL (ou SQLite pour un essai local), tests Pest.
+Technologies : HTML (gabarits Blade), CSS (Tailwind CSS), JavaScript, PHP 8.4 / Laravel 13, SQLite (comme le CRM) ou MySQL, tests Pest.
 
 ## Dépôt GitHub
 
@@ -20,11 +20,11 @@ Code source : **https://github.com/mohamed-ali-akir/InfotoolsSite**
 git clone https://github.com/mohamed-ali-akir/InfotoolsSite.git
 ```
 
-À chaque push, GitHub Actions (`.github/workflows/tests.yml`) installe le projet en PHP 8.4 avec Pest 5 et lance les tests sur SQLite et sur MySQL 8.4. Il importe ensuite le schéma et le jeu d’essai du CRM (dépôt `mohamed-ali-akir/infotools`), y lance la migration du site et vérifie que les prix du catalogue s’affichent. Pour finir, il exécute les requêtes d’analyse, contrôle la couverture (minimum 60 %) et compile le CSS et le JS.
+À chaque push, GitHub Actions (`.github/workflows/tests.yml`) installe le projet en PHP 8.4 avec Pest 5 et lance les tests sur SQLite et sur MySQL 8.4. Il installe ensuite le CRM (dépôt `mohamed-ali-akir/infotools`) avec sa base SQLite, comme le font ses développeurs, branche le site sur ce fichier et vérifie que seule la table du site est ajoutée et que les prix du catalogue s’affichent. Il refait la même vérification avec le schéma du CRM importé dans MySQL 8.4. Pour finir, il exécute les requêtes d’analyse, contrôle la couverture (minimum 60 %) et compile le CSS et le JS.
 
 ## Installation
 
-Prérequis : PHP ≥ 8.4.1 avec les extensions `pdo_mysql` (ou `pdo_sqlite`), `mbstring`, `xml` ; Composer ; Node.js ≥ 20 (seulement pour recompiler le CSS et le JS).
+Prérequis : PHP ≥ 8.4.1 avec les extensions `pdo_sqlite` (ou `pdo_mysql`), `mbstring`, `xml` ; Composer ; Node.js ≥ 20 (seulement pour recompiler le CSS et le JS).
 
 ```bash
 composer install
@@ -32,41 +32,38 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-### Base commune du CRM (cas normal)
+Le CRM et le site utilisent **SQLite** tant que le serveur de bases de données (partie SISR) n’est pas prêt. Le site lit `products` et `users` (schéma du CRM) et écrit dans `appointment_requests` et `audit_logs`.
 
-Le site utilise **la même base MySQL que le CRM** : le schéma est créé par les migrations du CRM (`docs/SCHEMA-COMMUN.md` du dépôt CRM). Le site lit `products` et écrit dans `appointment_requests` et `audit_logs`.
+### Cas 1 – Base commune : le fichier SQLite du CRM
 
-1. Renseigner dans `.env` l’adresse et le compte de la base du CRM : `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. Le pilote s’écrit en minuscules : `DB_CONNECTION=mysql`.
+Le CRM doit être installé sur la même machine et sa base créée (`php artisan migrate:fresh --seed` dans le dossier du CRM).
 
-2. Créer la seule table propre au site :
+1. Dans le `.env` du site, décommenter `DB_DATABASE` et y mettre le **chemin absolu** du fichier du CRM, avec des barres `/` même sous Windows :
+
+   ```
+   DB_CONNECTION=sqlite
+   DB_DATABASE="C:/projets/infotools/database/database.sqlite"
+   ```
+
+2. Ajouter au fichier la seule table propre au site :
 
    ```bash
    php artisan migrate
    ```
 
-   Seule `create_appointment_requests_table` s’exécute. Les migrations `2026_10_14_*` sont des copies conformes de celles du CRM : elles sont déjà enregistrées dans la base, donc Laravel ne les rejoue pas.
+   Seule `create_appointment_requests_table` s’exécute. Les migrations `0001_01_01_*` et `2026_10_14_*` portent les mêmes noms que celles du CRM : elles sont déjà enregistrées dans la base, donc Laravel ne les rejoue pas.
 
-3. Facultatif : ajouter le scénario de demandes de rendez-vous, qui utilise les comptes existants du CRM :
+3. Facultatif : ajouter le scénario de demandes de rendez-vous, qui utilise les comptes du CRM (Claire Leroy, Alice Martin, Bob Durand, David Moreau) :
 
    ```bash
    php artisan db:seed --class=AppointmentRequestSeeder
    ```
 
-**Ne pas lancer `migrate:fresh` sur la base commune** : cette commande supprime toutes les tables, y compris celles du CRM.
+**Ne pas lancer `migrate:fresh` depuis le site sur la base commune** : cette commande supprime toutes les tables, y compris celles du CRM. À l’inverse, quand le CRM relance `migrate:fresh --seed`, la table `appointment_requests` disparaît : relancer alors `php artisan migrate` (et le seeder) côté site.
 
-### Base autonome (essai du site seul, sans le CRM)
+### Cas 2 – Base propre au site (essai sans le CRM)
 
-Créer une base vide, puis :
-
-```bash
-php artisan migrate:fresh --seed
-```
-
-Les migrations recréent le schéma du CRM (copie conforme). Le jeu d’essai ajoute le catalogue et les comptes du CRM, puis le scénario de demandes.
-
-### Essai rapide sans MySQL (SQLite)
-
-Pour une base autonome en SQLite : dans `.env`, remplacer le bloc `DB_*` par `DB_CONNECTION=sqlite`, créer le fichier de base vide, puis charger le jeu d’essai :
+Laisser `DB_DATABASE` en commentaire : le site utilise `database/database.sqlite`. Créer le fichier vide puis charger le jeu d’essai :
 
 ```bash
 php -r "touch('database/database.sqlite');"
@@ -75,6 +72,12 @@ php -r "touch('database/database.sqlite');"
 ```bash
 php artisan migrate:fresh --seed
 ```
+
+Les migrations recréent le schéma du CRM (copie conforme). Le jeu d’essai ajoute le catalogue et les comptes du CRM, puis le scénario de demandes.
+
+### Plus tard – base MySQL commune
+
+Quand le serveur MySQL existe, remplacer le bloc `DB_*` du `.env` par celui indiqué en commentaire dans `.env.example` (`DB_CONNECTION=mysql`, `DB_HOST`…), puis procéder comme au cas 1 (`php artisan migrate`). Le site est testé sur MySQL 8.4 à chaque push.
 
 ### Lancer le site
 
