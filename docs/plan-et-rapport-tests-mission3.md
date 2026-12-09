@@ -10,11 +10,12 @@
 | 4 | Validation serveur – date | Date passée | Refus, erreur sur `preferred_at` | idem |
 | 5 | Injection SQL | `0612345678' OR '1'='1` dans le téléphone | Refus par la validation ; requêtes paramétrées par Eloquent | idem, cas « injection SQL » |
 | 6 | XSS | `<script>alert(1)</script>` dans un champ | Texte échappé par Blade, jamais exécuté | `le script injecté est échappé à l’affichage` |
-| 7 | Affectation de masse | Envoi de `status=assigned` et `commercial_id=1` par le visiteur | Ignorés : la demande reste `requested`, sans commercial | `le statut et le commercial ne peuvent pas être imposés par le visiteur` |
+| 7 | Affectation de masse | Envoi de `status=assigned` et `assigned_user_id=1` par le visiteur | Ignorés : la demande reste `requested`, sans commercial | `le statut et le commercial ne peuvent pas être imposés par le visiteur` |
 | 8 | Robots / spam | Champ piège `website` rempli | Demande refusée | cas « robot » du test 1 |
 | 9 | Limitation de débit | 6 envois en 1 minute depuis la même adresse | 6ᵉ envoi : HTTP 429 | `le dépôt de demandes est limité à 5 par minute` |
 | 10 | CSRF | Envoi sans jeton | HTTP 419 (protection native de Laravel, jeton `@csrf` dans le formulaire) | vérifié en ligne de commande (`curl -X POST` sans jeton : réponse 419) |
-| 11 | Traçabilité – INSERT | Dépôt d’une demande valide | Ligne `INSERT` dans `audit_logs` (user_id null, table, row_id, après, horodatage) | `une demande valide est enregistrée et journalisée en INSERT` |
+| 11 | Traçabilité – INSERT | Dépôt d’une demande valide | Ligne `INSERT` dans `audit_logs` (user_id null, table `appointment_requests`, row_id, après, IP, horodatage) | `une demande valide est enregistrée dans appointment_requests et journalisée en INSERT` |
+| 14 | Compatibilité avec la base commune | Prix lus dans la colonne `price` du CRM ; migration du site sur la base du CRM | Prix affichés (390,00 €, jamais 0,00 €) ; seule `appointment_requests` est créée | `la page d’accueil affiche les quatre produits phares dans l’ordre choisi, avec leurs prix` + étapes « Base commune » de GitHub Actions |
 | 12 | Traçabilité – UPDATE / DELETE | Affectation par le responsable, suppression par un commercial | Lignes `UPDATE` (avant → après) et `DELETE` avec l’auteur | `AuditLogTest` (3 tests) |
 | 13 | Intégrité | Échec d’écriture du journal | Demande et ligne d’audit écrites dans la même transaction | revue de code (`AppointmentRequestController`) |
 

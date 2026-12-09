@@ -11,11 +11,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 /**
- * Compte interne InfoTools (table partagée avec le CRM).
- * Le site vitrine ne connecte personne : ces comptes servent au jeu d’essai
- * et à l’attribution des rendez-vous par le responsable.
+ * Compte interne InfoTools (table users du CRM ; role et username sont ajoutés par sa migration).
+ * Le site vitrine ne connecte personne : ces comptes servent à l’affectation des demandes
+ * par le responsable et au jeu d’essai.
  */
-#[Fillable(['name', 'email', 'role', 'password'])]
+#[Fillable(['name', 'email', 'username', 'role', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -43,12 +43,12 @@ class User extends Authenticatable
     }
 
     /**
-     * Rendez-vous affectés à ce commercial.
+     * Demandes de rendez-vous affectées à ce commercial.
      *
-     * @return HasMany<Appointment, $this>
+     * @return HasMany<AppointmentRequest, $this>
      */
-    public function appointments(): HasMany
+    public function appointmentRequests(): HasMany
     {
-        return $this->hasMany(Appointment::class, 'commercial_id');
+        return $this->hasMany(AppointmentRequest::class, 'assigned_user_id');
     }
 }

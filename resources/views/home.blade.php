@@ -64,10 +64,10 @@
         </dl>
     </section>
 
-    {{-- Produits phares, lus en base de données (table products partagée avec le CRM) --}}
+    {{-- Produits phares, lus dans la table products du CRM (références choisies dans config/vitrine.php) --}}
     <section id="produits" class="mx-auto max-w-6xl px-6 py-20">
         <h2 class="font-display text-4xl font-bold tracking-tight">Nos produits phares</h2>
-        <p class="mt-3 max-w-lg text-ink/70">Tarifs indicatifs HT, par licence annuelle. Les conditions définitives sont fixées lors du rendez-vous.</p>
+        <p class="mt-3 max-w-lg text-ink/70">Tarifs indicatifs HT, issus du catalogue du CRM. Les conditions définitives sont fixées lors du rendez-vous.</p>
 
         @if ($products->isEmpty())
             <p class="mt-10 rounded-2xl border-2 border-dashed border-ink/20 p-8 text-ink/70">Le catalogue arrive bientôt. Demandez un rendez-vous pour recevoir notre documentation.</p>

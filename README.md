@@ -5,9 +5,9 @@
 Site internet de présentation de la société **InfoTools**, éditeur de logiciels de gestion et intégrateur d’infrastructure :
 
 - présentation de l’entreprise ;
-- produits phares lus dans la base de données (table `products` partagée avec le CRM) ;
-- formulaire de demande de rendez-vous : la demande est enregistrée sans commercial (`status = requested`), puis le **responsable** l’affecte à un commercial depuis le CRM ;
-- chaque demande déposée est journalisée dans `audit_logs` (`INSERT`) ;
+- produits phares lus dans la **base commune du CRM** (table `products` : prix en euros dans `price`, référence `sku`) ;
+- formulaire de demande de rendez-vous : la demande est enregistrée dans `appointment_requests`, sans commercial (`status = requested`), puis le **responsable** l’affecte à un commercial ;
+- chaque demande déposée est journalisée dans `audit_logs`, le journal commun aux quatre applications (`INSERT`, avec l’adresse IP) ;
 - validation côté serveur de l’e-mail, du téléphone et du message, doublée d’une aide à la saisie en JavaScript.
 
 Technologies : HTML (gabarits Blade), CSS (Tailwind CSS), JavaScript, PHP 8.4 / Laravel 13, MySQL (ou SQLite pour un essai local), tests Pest.
@@ -20,7 +20,7 @@ Code source : **https://github.com/mohamed-ali-akir/InfotoolsSite**
 git clone https://github.com/mohamed-ali-akir/InfotoolsSite.git
 ```
 
-À chaque push, GitHub Actions (`.github/workflows/tests.yml`) installe le projet en PHP 8.4 avec Pest 5, lance les tests sur SQLite et sur MySQL 8.4, charge le jeu d’essai, exécute les requêtes d’analyse, vérifie la couverture (minimum 60 %) et compile le CSS et le JS.
+À chaque push, GitHub Actions (`.github/workflows/tests.yml`) installe le projet en PHP 8.4 avec Pest 5 et lance les tests sur SQLite et sur MySQL 8.4. Il importe ensuite le schéma et le jeu d’essai du CRM (dépôt `mohamed-ali-akir/infotools`), y lance la migration du site et vérifie que les prix du catalogue s’affichent. Pour finir, il exécute les requêtes d’analyse, contrôle la couverture (minimum 60 %) et compile le CSS et le JS.
 
 ## Installation
 
@@ -32,27 +32,41 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-### Base de données MySQL (cible : serveur de bases de données du groupe)
+### Base commune du CRM (cas normal)
 
-1. Créer la base et l’utilisateur (sur le serveur MySQL/MariaDB) :
+Le site utilise **la même base MySQL que le CRM** : le schéma est créé par les migrations du CRM (`docs/SCHEMA-COMMUN.md` du dépôt CRM). Le site lit `products` et écrit dans `appointment_requests` et `audit_logs`.
 
-   ```sql
-   CREATE DATABASE infotools CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   CREATE USER 'infotools'@'%' IDENTIFIED BY 'mot-de-passe';
-   GRANT ALL PRIVILEGES ON infotools.* TO 'infotools'@'%';
-   ```
+1. Renseigner dans `.env` l’adresse et le compte de la base du CRM : `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. Le pilote s’écrit en minuscules : `DB_CONNECTION=mysql`.
 
-2. Renseigner `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` dans `.env`. Le pilote s’écrit en minuscules : `DB_CONNECTION=mysql`.
-
-3. Créer les tables et charger le jeu d’essai :
+2. Créer la seule table propre au site :
 
    ```bash
-   php artisan migrate:fresh --seed
+   php artisan migrate
    ```
+
+   Seule `create_appointment_requests_table` s’exécute. Les migrations `2026_10_14_*` sont des copies conformes de celles du CRM : elles sont déjà enregistrées dans la base, donc Laravel ne les rejoue pas.
+
+3. Facultatif : ajouter le scénario de demandes de rendez-vous, qui utilise les comptes existants du CRM :
+
+   ```bash
+   php artisan db:seed --class=AppointmentRequestSeeder
+   ```
+
+**Ne pas lancer `migrate:fresh` sur la base commune** : cette commande supprime toutes les tables, y compris celles du CRM.
+
+### Base autonome (essai du site seul, sans le CRM)
+
+Créer une base vide, puis :
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+Les migrations recréent le schéma du CRM (copie conforme). Le jeu d’essai ajoute le catalogue et les comptes du CRM, puis le scénario de demandes.
 
 ### Essai rapide sans MySQL (SQLite)
 
-Dans `.env`, remplacer le bloc `DB_*` par `DB_CONNECTION=sqlite`, créer le fichier de base vide, puis charger le jeu d’essai :
+Pour une base autonome en SQLite : dans `.env`, remplacer le bloc `DB_*` par `DB_CONNECTION=sqlite`, créer le fichier de base vide, puis charger le jeu d’essai :
 
 ```bash
 php -r "touch('database/database.sqlite');"
@@ -79,18 +93,26 @@ Les polices sont embarquées (paquets `@fontsource`) : le build fonctionne sans 
 
 ## Jeu d’essai
 
-`php artisan migrate:fresh --seed` crée :
+Le jeu d’essai reprend les comptes et le catalogue du CRM. Il utilise `firstOrCreate` : sur la base commune, il ne modifie rien de ce qui existe déjà.
 
-| Compte | Rôle | E-mail |
+| Compte (identifiant AD) | Nom | Rôle |
 |---|---|---|
-| Claire Dubois | responsable | claire.dubois@infotools.local |
-| Julien Morel | commercial | julien.morel@infotools.local |
-| Sarah Benali | commercial | sarah.benali@infotools.local |
-| Thomas Lefèvre | commercial | thomas.lefevre@infotools.local |
+| claire.leroy | Claire Leroy | responsable |
+| alice.martin | Alice Martin | commercial |
+| bob.durand | Bob Durand | commercial |
+| david.moreau | David Moreau | commercial |
 
-Mot de passe de tous les comptes : `password` (comptes de test uniquement, à changer en production).
+En base autonome, le mot de passe local de ces comptes est `password`. Il sert uniquement aux tests : dans le CRM, la connexion passe par l’Active Directory.
 
-Il crée aussi 6 produits (4 produits phares) et un scénario de rendez-vous sur plusieurs commerciaux : 8 demandes déposées sur le site, 6 affectations par le responsable, un rendez-vous déplacé 3 fois, un rendez-vous clos, 2 suppressions. Le journal d’audit contient alors des `INSERT`, `UPDATE` et `DELETE`, et les deux requêtes d’analyse renvoient un résultat.
+Catalogue : 8 produits, avec les mêmes références et les mêmes prix que le CRM. Les 4 produits phares sont `IT-CRM-PRO`, `IT-FACT`, `IT-STOCK` et `IT-MOBILE`. Pour en changer, renseigner `VITRINE_FEATURED_SKUS` dans `.env`.
+
+Scénario de demandes (`AppointmentRequestSeeder`) :
+- 8 demandes déposées sur le site ;
+- 6 affectations par le responsable ;
+- une demande décalée 3 fois dans la semaine ;
+- 2 suppressions.
+
+Le journal d’audit contient alors des `INSERT`, `UPDATE` et `DELETE`, et les deux requêtes d’analyse renvoient un résultat.
 
 ## Tests
 
@@ -98,7 +120,7 @@ Il crée aussi 6 produits (4 produits phares) et un scénario de rendez-vous sur
 php artisan test
 ```
 
-42 tests, 104 assertions, couverture 100 % du dossier `app/` : validation serveur, XSS, injection, limitation de débit, journal d’audit, jeu d’essai, requêtes d’analyse, pages et e-mail. Détail dans [docs/plan-et-rapport-tests-mission3.md](docs/plan-et-rapport-tests-mission3.md).
+45 tests, 116 assertions, couverture 100 % du dossier `app/` : validation serveur, XSS, injection, limitation de débit, journal d’audit, jeu d’essai, requêtes d’analyse, prix lus dans la colonne `price` du CRM, pages et e-mail. Détail dans [docs/plan-et-rapport-tests-mission3.md](docs/plan-et-rapport-tests-mission3.md).
 
 ## Documentation
 
@@ -116,10 +138,11 @@ php artisan test
 ```
 app/Http/Controllers/       HomeController, ProductController, AppointmentRequestController
 app/Http/Requests/          StoreAppointmentRequest (validation serveur)
-app/Models/                 Product, Appointment, AuditLog, User
-app/Observers/              AppointmentObserver (journal d’audit)
-database/migrations/        tables products, appointments, audit_logs, rôle des utilisateurs
-database/seeders/           catalogue, comptes et scénario de rendez-vous
+app/Models/                 Product, AppointmentRequest, AuditLog, User
+app/Observers/              AppointmentRequestObserver (journal d’audit)
+config/vitrine.php          références des produits phares
+database/migrations/        copies conformes des migrations du CRM + table appointment_requests
+database/seeders/           catalogue et comptes du CRM, scénario de demandes
 resources/views/            gabarit commun, accueil, fiche produit, mentions légales, e-mail
 resources/css/app.css       charte graphique (Tailwind CSS)
 resources/js/app.js         aide à la saisie du formulaire

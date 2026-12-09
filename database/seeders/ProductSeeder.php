@@ -6,33 +6,31 @@ use App\Models\Product;
 use Illuminate\Database\Seeder;
 
 /**
- * Catalogue InfoTools : les logiciels de la suite et l’offre d’infrastructure.
- * Les quatre premiers sont les produits phares affichés sur la page d’accueil.
+ * Catalogue InfoTools, identique au jeu d’essai du CRM (database/sql/jeu-essai-mysql.sql du dépôt CRM) :
+ * mêmes références (sku) et mêmes prix HT.
+ *
+ * firstOrCreate : sur la base commune, les produits du CRM existent déjà et ne sont pas modifiés.
  */
 class ProductSeeder extends Seeder
 {
     public function run(): void
     {
-        // [nom, description, prix en centimes HT, stock (licences ou unités), produit phare ?]
+        // [référence, nom, description, prix HT en euros, stock]
         $products = [
-            ['InfoTools CRM', 'Suivi complet de la relation client : prospects, clients, contacts et rendez-vous, avec tableaux de bord et export PDF des indicateurs.', 49000, 150, true],
-            ['InfoTools Facturation', 'Devis, factures et avoirs générés depuis la fiche client, calcul automatique des marges et relances des impayés.', 39000, 120, true],
-            ['InfoTools Stock', 'Gestion du catalogue produits et des stocks en temps réel, alertes de réapprovisionnement et inventaires.', 29000, 8, true],
-            ['InfoTools Mobile', 'Application Android pour les commerciaux : agenda des rendez-vous et rappels avant chaque visite.', 15000, 300, true],
-            ['InfoTools Extranet', 'Portail web des commerciaux : rendez-vous à venir, fiches produits et historique d’achat de chaque client.', 19000, 0, false],
-            ['Pack Infrastructure', 'Dimensionnement et installation du serveur, du réseau et des sauvegardes nécessaires à la suite InfoTools.', 350000, 5, false],
+            ['IT-CRM-PRO', 'InfoTools CRM Pro', 'Licence annuelle du CRM, par utilisateur', '390.00', 500],
+            ['IT-FACT', 'InfoTools Facturation', 'Module de facturation et devis, licence annuelle', '240.00', 500],
+            ['IT-STOCK', 'InfoTools Stock', 'Gestion des stocks multi-entrepôts, licence annuelle', '290.00', 500],
+            ['IT-MOBILE', 'InfoTools Mobile', 'Application mobile commerciaux, par appareil', '90.00', 1000],
+            ['SRV-TOUR-1', 'Serveur tour PME', 'Serveur 8 cœurs, 32 Go RAM, 2 × 1 To RAID 1', '2150.00', 12],
+            ['NAS-4B', 'NAS 4 baies', 'Stockage réseau pour sauvegardes, 4 × 4 To', '980.00', 20],
+            ['SW-24P', 'Switch 24 ports PoE', 'Switch administrable gigabit, 24 ports PoE+', '420.00', 35],
+            ['PREST-INST', 'Installation sur site', 'Journée d’installation et de paramétrage par un technicien', '650.00', 100],
         ];
 
-        foreach ($products as [$name, $description, $priceCents, $stock, $isFeatured]) {
-            Product::updateOrCreate(
-                ['slug' => str($name)->slug()->toString()],
-                [
-                    'name' => $name,
-                    'description' => $description,
-                    'price_cents' => $priceCents,
-                    'stock' => $stock,
-                    'is_featured' => $isFeatured,
-                ],
+        foreach ($products as [$sku, $name, $description, $price, $stock]) {
+            Product::firstOrCreate(
+                ['sku' => $sku],
+                ['name' => $name, 'description' => $description, 'price' => $price, 'stock' => $stock],
             );
         }
     }

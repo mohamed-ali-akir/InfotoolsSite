@@ -1,7 +1,7 @@
 <?php
 
 use App\Mail\AppointmentReceived;
-use App\Models\Appointment;
+use App\Models\AppointmentRequest;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -9,13 +9,15 @@ use Illuminate\Support\Facades\Mail;
 uses(RefreshDatabase::class);
 
 test('la fiche produit s’affiche', function () {
-    $product = Product::create(['name' => 'InfoTools Stock', 'slug' => 'infotools-stock', 'description' => 'Gestion des stocks.', 'price_cents' => 29000, 'stock' => 3, 'is_featured' => true]);
+    $product = Product::create(['name' => 'Serveur tour PME', 'sku' => 'SRV-TOUR-1', 'description' => 'Serveur 8 cœurs.', 'price' => '2150.00', 'stock' => 3]);
 
-    $this->get(route('products.show', $product))
+    $this->get('/produits/SRV-TOUR-1')
         ->assertOk()
-        ->assertSee('InfoTools Stock')
-        ->assertSee('290,00 €')
-        ->assertSee('Dernières licences');
+        ->assertSee('Serveur tour PME')
+        ->assertSee('2 150,00 €')
+        ->assertSee('Stock limité');
+
+    expect(route('products.show', $product))->toEndWith('/produits/SRV-TOUR-1');
 });
 
 test('un produit inconnu renvoie une erreur 404', function () {
@@ -47,7 +49,7 @@ test('un e-mail de confirmation est envoyé au prospect', function () {
 });
 
 test('la date souhaitée est écrite en français dans l’e-mail', function () {
-    $appointment = Appointment::create([
+    $appointment = AppointmentRequest::create([
         'prospect_name' => 'Camille Martin',
         'prospect_email' => 'camille@example.com',
         'prospect_phone' => '06 12 34 56 78',
@@ -63,7 +65,7 @@ test('une vraie photo du produit est utilisée en priorité', function () {
     file_put_contents($photo, 'jpg');
 
     try {
-        $product = new Product(['name' => 'InfoTools CRM', 'slug' => 'infotools-test']);
+        $product = new Product(['name' => 'InfoTools CRM', 'sku' => 'INFOTOOLS-TEST']);
         expect($product->imageUrl())->toEndWith('images/products/infotools-test.jpg');
     } finally {
         unlink($photo);

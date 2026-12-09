@@ -19,7 +19,7 @@ Le site s’adapte aux téléphones :
 
 ## 2. Fiche produit
 
-Adresse : `/produits/<nom-du-produit>`, par exemple `/produits/infotools-crm`. Elle reprend la description, le tarif et la disponibilité, avec un bouton pour demander un rendez-vous.
+Adresse : `/produits/<référence>`, par exemple `/produits/IT-CRM-PRO`. Elle reprend la description, le tarif HT du catalogue du CRM et la disponibilité, avec un bouton pour demander un rendez-vous.
 
 ![Fiche produit](captures/02-fiche-produit.png)
 
@@ -49,9 +49,9 @@ Pour éviter les abus, 5 demandes au maximum peuvent être envoyées par minute 
 
 ## 4. Traitement des demandes (équipe InfoTools)
 
-1. La demande arrive dans la base avec le statut **requested** et sans commercial.
-2. Le **responsable** la retrouve dans le CRM et l’affecte au commercial du secteur : statut **assigned**.
-3. Le **commercial** voit le rendez-vous dans son agenda (CRM web, application mobile) et rappelle le prospect sous 48 h.
+1. La demande arrive dans la table `appointment_requests` de la base commune, avec le statut **requested** et sans commercial.
+2. Le **responsable** l’affecte au commercial du secteur : statut **assigned**.
+3. Le commercial rappelle le prospect sous 48 h et crée le rendez-vous dans le CRM : statut **done**, avec le lien vers le RDV.
 4. Chaque étape est enregistrée dans le journal d’audit (qui, quand, quoi).
 
 ## 5. Mentions légales

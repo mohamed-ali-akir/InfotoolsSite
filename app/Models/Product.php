@@ -2,19 +2,34 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Produit du catalogue InfoTools (logiciel, licence ou matériel).
- * La table est partagée avec le CRM, qui gère les stocks et la facturation.
+ * Produit du catalogue InfoTools : table products du CRM (base commune).
+ * Colonnes : name, sku (référence unique), description, price (euros HT, 2 décimales), stock.
+ * Le site ne fait que lire cette table ; le CRM gère le catalogue, les stocks et la facturation.
+ * Les fiches sont adressées par la référence : /produits/IT-CRM-PRO (route {product:sku}).
  */
 class Product extends Model
 {
-    protected $fillable = ['name', 'slug', 'description', 'price_cents', 'stock', 'is_featured'];
+    protected $fillable = ['name', 'sku', 'description', 'price', 'stock'];
 
     protected function casts(): array
     {
-        return ['is_featured' => 'boolean', 'stock' => 'integer', 'price_cents' => 'integer'];
+        return ['price' => 'decimal:2', 'stock' => 'integer'];
+    }
+
+    /**
+     * Produits phares : ceux dont la référence figure dans config('vitrine.featured_skus').
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeFeatured(Builder $query): void
+    {
+        $skus = config('vitrine.featured_skus');
+
+        $query->whereIn('sku', $skus);
     }
 
     /**
@@ -22,7 +37,7 @@ class Product extends Model
      */
     public function formattedPrice(): string
     {
-        return number_format($this->price_cents / 100, 2, ',', ' ').' €';
+        return number_format((float) $this->price, 2, ',', ' ').' €';
     }
 
     /**
@@ -32,19 +47,21 @@ class Product extends Model
     {
         return match (true) {
             $this->stock === 0 => 'Sur commande',
-            $this->stock <= 10 => 'Dernières licences',
+            $this->stock <= 10 => 'Stock limité',
             default => 'Disponible',
         };
     }
 
     /**
      * Adresse de l’illustration, choisie d’après le nom du produit.
-     * Pour une vraie capture d’écran, déposez public/images/products/{slug}.jpg : elle sera utilisée en priorité.
+     * Pour une vraie photo, déposez public/images/products/{sku en minuscules}.jpg : elle sera utilisée en priorité.
      */
     public function imageUrl(): string
     {
-        if (file_exists(public_path("images/products/{$this->slug}.jpg"))) {
-            return asset("images/products/{$this->slug}.jpg");
+        $photo = 'images/products/'.str($this->sku)->lower().'.jpg';
+
+        if (file_exists(public_path($photo))) {
+            return asset($photo);
         }
 
         return asset('images/products/'.self::illustrationFor($this->name).'.svg');
@@ -64,6 +81,8 @@ class Product extends Model
             'mobile' => 'mobile',
             'extranet' => 'extranet',
             'serveur' => 'serveur',
+            'nas' => 'serveur',
+            'switch' => 'serveur',
             'infrastructure' => 'serveur',
         ])->first(fn (string $file, string $keyword) => $name->contains($keyword), 'generique');
     }

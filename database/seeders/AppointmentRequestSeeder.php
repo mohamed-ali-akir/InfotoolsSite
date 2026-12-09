@@ -2,26 +2,28 @@
 
 namespace Database\Seeders;
 
-use App\Models\Appointment;
+use App\Models\AppointmentRequest;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Scénario réaliste sur plusieurs commerciaux, pour vérifier les droits et le journal d’audit :
+ * Scénario de demandes de rendez-vous sur plusieurs commerciaux, pour vérifier le journal d’audit :
  *  1. huit prospects déposent une demande sur le site (INSERT, sans utilisateur connecté) ;
  *  2. le responsable en affecte six, deux par commercial (UPDATE par le responsable) ;
- *  3. Julien Morel déplace trois fois le même rendez-vous dans la semaine (requête d’analyse n° 1) ;
- *  4. Sarah Benali clôt un rendez-vous ;
- *  5. le responsable supprime un doublon et Thomas Lefèvre un rendez-vous annulé (requête n° 2).
- * La demande de Chloé Lambert reste « requested » : elle attend l’affectation par le responsable.
+ *  3. le premier commercial décale trois fois la même demande dans la semaine (requête d’analyse n° 1) ;
+ *  4. le responsable supprime un doublon et le troisième commercial une demande annulée (requête n° 2).
+ * Une demande reste « requested » : elle attend l’affectation par le responsable.
+ *
+ * Utilise les comptes existants (ceux du CRM sur la base commune) :
+ *   php artisan db:seed --class=AppointmentRequestSeeder
  */
-class AppointmentSeeder extends Seeder
+class AppointmentRequestSeeder extends Seeder
 {
     public function run(): void
     {
-        $responsable = User::where('role', User::ROLE_RESPONSABLE)->firstOrFail();
-        [$julien, $sarah, $thomas] = User::where('role', User::ROLE_COMMERCIAL)->orderBy('id')->get()->all();
+        $responsable = User::where('role', User::ROLE_RESPONSABLE)->orderBy('id')->firstOrFail();
+        [$first, $second, $third] = User::where('role', User::ROLE_COMMERCIAL)->orderBy('id')->take(3)->get()->all();
 
         // 1. Demandes déposées depuis le site vitrine (visiteur anonyme).
         Auth::forgetUser();
@@ -35,38 +37,34 @@ class AppointmentSeeder extends Seeder
             ['Mathis Girard', 'mathis.girard@btp-girard.fr', '05 56 40 12 87', 'Entreprise de BTP, nous voulons un extranet pour nos chefs de chantier.', 8],
             ['Chloé Lambert', 'chloe.lambert@lambert-sas.fr', '06 33 21 47 58', 'Demande d’une démonstration de la suite complète pour notre direction.', 10],
             ['Chloé Lambert', 'chloe.lambert@lambert-sas.fr', '06 33 21 47 58', 'Demande d’une démonstration de la suite complète pour notre direction.', 10],
-        ])->map(fn (array $request) => Appointment::create([
+        ])->map(fn (array $request) => AppointmentRequest::create([
             'prospect_name' => $request[0],
             'prospect_email' => $request[1],
             'prospect_phone' => $request[2],
             'message' => $request[3],
             'preferred_at' => now()->addDays($request[4])->setTime(10, 0),
-            'status' => Appointment::STATUS_REQUESTED,
+            'status' => AppointmentRequest::STATUS_REQUESTED,
         ]));
 
         // 2. Le responsable affecte six demandes, deux par commercial.
         Auth::setUser($responsable);
 
-        foreach ([$julien, $julien, $sarah, $sarah, $thomas, $thomas] as $index => $commercial) {
+        foreach ([$first, $first, $second, $second, $third, $third] as $index => $commercial) {
             $requests[$index]->assignTo($commercial);
         }
 
-        // 3. Julien Morel déplace trois fois le rendez-vous de Camille Martin.
-        Auth::setUser($julien);
+        // 3. Le premier commercial décale trois fois la demande de Camille Martin.
+        Auth::setUser($first);
 
         foreach ([14, 16, 9] as $hour) {
             $requests[0]->update(['preferred_at' => $requests[0]->preferred_at->copy()->setTime($hour, 30)]);
         }
 
-        // 4. Sarah Benali a réalisé son rendez-vous avec Léa Petit.
-        Auth::setUser($sarah);
-        $requests[2]->update(['status' => Appointment::STATUS_DONE]);
-
-        // 5. Suppressions : un doublon (responsable) et un rendez-vous annulé par le prospect (Thomas Lefèvre).
+        // 4. Suppressions : un doublon (responsable) et une demande annulée par le prospect (troisième commercial).
         Auth::setUser($responsable);
         $requests[7]->delete();
 
-        Auth::setUser($thomas);
+        Auth::setUser($third);
         $requests[5]->delete();
 
         Auth::forgetUser();

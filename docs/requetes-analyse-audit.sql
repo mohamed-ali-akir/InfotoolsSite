@@ -1,7 +1,10 @@
 -- =====================================================================
 -- Requêtes d'analyse du journal d'audit (table audit_logs)
+-- Table commune aux quatre applications (schéma du CRM).
 -- Champs : user_id, table_name, row_id, action (INSERT/UPDATE/DELETE),
---          changed (JSON avant/après), created_at (horodatage)
+--          changed (JSON avant/après), ip, created_at (horodatage)
+-- Les rendez-vous sont dans deux tables : appointments (RDV du CRM)
+-- et appointment_requests (demandes déposées sur le site vitrine).
 -- Le jeu d'essai (php artisan migrate:fresh --seed) produit un résultat
 -- pour chacune des deux requêtes. Résultats obtenus : docs/exports/
 -- =====================================================================
@@ -11,14 +14,13 @@
 -- ---------------------------------------------------------------------
 
 -- Requête 1 : rendez-vous modifiés plus de 2 fois dans la même semaine
-SELECT a.row_id                    AS appointment_id,
-       ap.prospect_name            AS prospect,
+SELECT a.table_name,
+       a.row_id,
        YEARWEEK(a.created_at, 1)   AS semaine,
        COUNT(*)                    AS nb_modifications
 FROM audit_logs a
-LEFT JOIN appointments ap ON ap.id = a.row_id
-WHERE a.table_name = 'appointments' AND a.action = 'UPDATE'
-GROUP BY a.row_id, ap.prospect_name, YEARWEEK(a.created_at, 1)
+WHERE a.table_name IN ('appointments', 'appointment_requests') AND a.action = 'UPDATE'
+GROUP BY a.table_name, a.row_id, YEARWEEK(a.created_at, 1)
 HAVING COUNT(*) > 2
 ORDER BY nb_modifications DESC;
 
@@ -31,7 +33,7 @@ GROUP BY u.id, u.name, u.role
 ORDER BY nb_suppressions DESC, u.name;
 
 -- Export complet du journal (pour le dossier)
-SELECT id, user_id, table_name, row_id, action, changed, created_at
+SELECT id, user_id, table_name, row_id, action, changed, ip, created_at
 FROM audit_logs
 ORDER BY id;
 
@@ -41,14 +43,13 @@ ORDER BY id;
 -- ---------------------------------------------------------------------
 
 -- Requête 1 (SQLite)
-SELECT a.row_id                         AS appointment_id,
-       ap.prospect_name                 AS prospect,
+SELECT a.table_name,
+       a.row_id,
        strftime('%Y-%W', a.created_at)  AS semaine,
        COUNT(*)                         AS nb_modifications
 FROM audit_logs a
-LEFT JOIN appointments ap ON ap.id = a.row_id
-WHERE a.table_name = 'appointments' AND a.action = 'UPDATE'
-GROUP BY a.row_id, ap.prospect_name, strftime('%Y-%W', a.created_at)
+WHERE a.table_name IN ('appointments', 'appointment_requests') AND a.action = 'UPDATE'
+GROUP BY a.table_name, a.row_id, strftime('%Y-%W', a.created_at)
 HAVING COUNT(*) > 2
 ORDER BY nb_modifications DESC;
 

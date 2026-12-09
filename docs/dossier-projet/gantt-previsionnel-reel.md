@@ -59,5 +59,6 @@ gantt
 | Tests, sécurité | 25/11 → 01/12 | 25/11 puis 09/12 | complétés le 09/12 (42 tests, couverture 100 %, exécutés sur SQLite et MariaDB) |
 | Documentation, rapports | 25/11 → 01/12 | 09/12 | + 1 semaine |
 | Contenu InfoTools | inclus dans les pages | 09/12 | le site présentait d’abord une autre entreprise ; contenu corrigé |
+| Alignement sur le schéma commun du CRM | 07/10 → 13/10 (modèle de données partagé) | 09/12 | le site avait son propre schéma (prix à 0 € sur la base commune) ; aligné sur `products.price`, `sku` et `appointment_requests` |
 
 Les diagrammes s’affichent sur GitHub (format Mermaid). Ils peuvent aussi être recopiés dans GanttProject ou Excel.

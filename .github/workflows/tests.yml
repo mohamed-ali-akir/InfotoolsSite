@@ -29,6 +29,8 @@ jobs:
     env:
       # Base MySQL du service ci-dessus (identifiants propres à l'intégration continue).
       MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+      # Base commune : schéma et jeu d'essai du CRM (dépôt mohamed-ali-akir/infotools).
+      CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
 
     steps:
       - uses: actions/checkout@v4
@@ -61,10 +63,39 @@ jobs:
       - name: Migrations et jeu d'essai – MySQL 8.4
         run: env $MYSQL_ENV php artisan migrate:fresh --seed --force
 
-      - name: Requêtes d'analyse du journal d'audit – MySQL 8.4
+      - name: Récupérer le schéma commun (dépôt CRM)
+        uses: actions/checkout@v4
+        with:
+          repository: mohamed-ali-akir/infotools
+          path: crm
+
+      - name: Base commune – schéma et jeu d'essai du CRM
+        run: |
+          mysql -h 127.0.0.1 -uroot -pci-root-password -e "CREATE DATABASE infotools_crm CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL ON infotools_crm.* TO 'infotools'@'%';"
+          mysql -h 127.0.0.1 -uroot -pci-root-password infotools_crm < crm/database/sql/schema-mysql.sql
+          mysql -h 127.0.0.1 -uroot -pci-root-password infotools_crm < crm/database/sql/jeu-essai-mysql.sql
+
+      - name: Base commune – migration du site (seule appointment_requests doit être créée)
+        run: |
+          env $CRM_ENV php artisan migrate --force | tee /tmp/migrate.log
+          test "$(grep -c DONE /tmp/migrate.log)" -eq 1
+          grep -q create_appointment_requests_table /tmp/migrate.log
+          env $CRM_ENV php artisan db:seed --class=AppointmentRequestSeeder --force
+
+      - name: Base commune – les prix du catalogue CRM s'affichent sur le site
+        run: |
+          env $CRM_ENV php artisan serve --port=8000 > /tmp/serve.log 2>&1 &
+          sleep 3
+          curl -sf http://127.0.0.1:8000/ > /tmp/accueil.html
+          grep -oE '[0-9 ]+,[0-9]{2} €' /tmp/accueil.html
+          grep -q '390,00 €' /tmp/accueil.html
+          ! grep -q '>0,00 €' /tmp/accueil.html
+          curl -sf http://127.0.0.1:8000/produits/IT-CRM-PRO | grep -q '390,00 €'
+
+      - name: Requêtes d'analyse du journal d'audit – base commune
         run: |
           sed -n '/Version MySQL/,/Version SQLite/p' docs/requetes-analyse-audit.sql > /tmp/requetes.sql
-          mysql -h 127.0.0.1 -uinfotools -pci-password --default-character-set=utf8mb4 -t infotools_test < /tmp/requetes.sql | head -40
+          mysql -h 127.0.0.1 -uinfotools -pci-password --default-character-set=utf8mb4 -t infotools_crm < /tmp/requetes.sql | head -30
 
       - name: Couverture (minimum exigé 60 %)
         run: php artisan test --coverage --min=60

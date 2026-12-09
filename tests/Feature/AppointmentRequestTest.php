@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Appointment;
+use App\Models\AppointmentRequest;
 use App\Models\AuditLog;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,28 +20,34 @@ function validAppointmentPayload(array $overrides = []): array
     ], $overrides);
 }
 
-test('la page d’accueil affiche uniquement les produits phares', function () {
-    Product::create(['name' => 'InfoTools CRM', 'slug' => 'infotools-crm', 'description' => 'd', 'price_cents' => 49000, 'stock' => 50, 'is_featured' => true]);
-    Product::create(['name' => 'Produit caché', 'slug' => 'cache', 'description' => 'd', 'price_cents' => 500, 'stock' => 5, 'is_featured' => false]);
+test('la page d’accueil affiche uniquement les produits phares, avec leur prix', function () {
+    Product::create(['name' => 'InfoTools CRM Pro', 'sku' => 'IT-CRM-PRO', 'description' => 'd', 'price' => '390.00', 'stock' => 500]);
+    Product::create(['name' => 'Produit caché', 'sku' => 'CACHE', 'description' => 'd', 'price' => '5.00', 'stock' => 5]);
 
-    $this->get('/')->assertOk()->assertSee('InfoTools CRM')->assertDontSee('Produit caché');
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('InfoTools CRM Pro')
+        ->assertSee('390,00 €')
+        ->assertDontSee('>0,00 €', false)
+        ->assertDontSee('Produit caché');
 });
 
-test('une demande valide est enregistrée et journalisée en INSERT', function () {
+test('une demande valide est enregistrée dans appointment_requests et journalisée en INSERT', function () {
     $this->post(route('appointments.store'), validAppointmentPayload())
         ->assertRedirect(route('home').'#rendez-vous')
         ->assertSessionHas('status');
 
-    $appointment = Appointment::firstOrFail();
-    expect($appointment->status)->toBe('requested')
-        ->and($appointment->commercial_id)->toBeNull();
+    $request = AppointmentRequest::firstOrFail();
+    expect($request->status)->toBe('requested')
+        ->and($request->assigned_user_id)->toBeNull();
 
     $log = AuditLog::firstOrFail();
     expect($log->action)->toBe('INSERT')
         ->and($log->user_id)->toBeNull()
+        ->and($log->ip)->toBe('127.0.0.1')
         ->and($log->created_at)->not->toBeNull()
-        ->and($log->table_name)->toBe('appointments')
-        ->and($log->row_id)->toBe($appointment->id)
+        ->and($log->table_name)->toBe('appointment_requests')
+        ->and($log->row_id)->toBe($request->id)
         ->and($log->changed['after']['prospect_email'])->toBe('camille@example.com');
 });
 
@@ -49,7 +55,7 @@ test('les saisies invalides sont refusées côté serveur', function (array $ove
     $this->post(route('appointments.store'), validAppointmentPayload($overrides))
         ->assertSessionHasErrors($field);
 
-    expect(Appointment::count())->toBe(0);
+    expect(AppointmentRequest::count())->toBe(0);
 })->with([
     'e-mail invalide' => [['prospect_email' => 'pas-un-mail'], 'prospect_email'],
     'e-mail sans domaine' => [['prospect_email' => 'camille@localhost'], 'prospect_email'],
@@ -64,11 +70,11 @@ test('les saisies invalides sont refusées côté serveur', function (array $ove
 ]);
 
 test('le statut et le commercial ne peuvent pas être imposés par le visiteur', function () {
-    $this->post(route('appointments.store'), validAppointmentPayload(['status' => 'assigned', 'commercial_id' => 1]));
+    $this->post(route('appointments.store'), validAppointmentPayload(['status' => 'assigned', 'assigned_user_id' => 1]));
 
-    $appointment = Appointment::firstOrFail();
-    expect($appointment->status)->toBe('requested')
-        ->and($appointment->commercial_id)->toBeNull();
+    $request = AppointmentRequest::firstOrFail();
+    expect($request->status)->toBe('requested')
+        ->and($request->assigned_user_id)->toBeNull();
 });
 
 test('le script injecté est échappé à l’affichage', function () {

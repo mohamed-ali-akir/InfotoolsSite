@@ -2,14 +2,14 @@
 
 namespace App\Mail;
 
-use App\Models\Appointment;
+use App\Models\AppointmentRequest;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 class AppointmentReceived extends Mailable
 {
-    public function __construct(public Appointment $appointment) {}
+    public function __construct(public AppointmentRequest $appointment) {}
 
     public function envelope(): Envelope
     {

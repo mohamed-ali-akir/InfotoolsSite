@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 
-Route::get('/produits/{product:slug}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/produits/{product:sku}', [ProductController::class, 'show'])->name('products.show');
 
 Route::view('/mentions-legales', 'pages.legal')->name('legal');
 

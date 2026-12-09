@@ -1,26 +1,37 @@
-Résultats des requêtes d’analyse – MariaDB 10.11 (compatible MySQL), base « infotools » après php artisan migrate:fresh --seed et une demande déposée depuis le site
-Exécution du 09/12/2026
+Résultats des requêtes d’analyse – base commune du CRM (schéma et jeu d’essai du dépôt mohamed-ali-akir/infotools),
+puis php artisan migrate et php artisan db:seed --class=AppointmentRequestSeeder du site vitrine, et une demande déposée par le formulaire.
+MariaDB 10.11 (compatible MySQL) – 09/12/2026
 
-Requête 1 : rendez-vous modifiés plus de 2 fois dans la même semaine
-+----------------+----------------+---------+------------------+
-| appointment_id | prospect       | semaine | nb_modifications |
-+----------------+----------------+---------+------------------+
-|              1 | Camille Martin |  202650 |                4 |
-+----------------+----------------+---------+------------------+
+Requête 1 : rendez-vous (CRM) ou demandes (site) modifiés plus de 2 fois dans la même semaine
++----------------------+--------+---------+------------------+
+| table_name           | row_id | semaine | nb_modifications |
++----------------------+--------+---------+------------------+
+| appointment_requests |      1 |  202650 |                4 |
+| appointments         |      6 |  202649 |                3 |
++----------------------+--------+---------+------------------+
 
-Requête 2 : suppressions par utilisateur
-+----+-----------------+-------------+-----------------+
-| id | name            | role        | nb_suppressions |
-+----+-----------------+-------------+-----------------+
-|  1 | Claire Dubois   | responsable |               1 |
-|  4 | Thomas Lefèvre  | commercial  |               1 |
-+----+-----------------+-------------+-----------------+
+Requête 2 : suppressions par utilisateur (toutes applications)
++----+--------------+-------------+-----------------+
+| id | name         | role        | nb_suppressions |
++----+--------------+-------------+-----------------+
+|  3 | Bob Durand   | commercial  |               2 |
+|  1 | Claire Leroy | responsable |               1 |
+|  4 | David Moreau | commercial  |               1 |
++----+--------------+-------------+-----------------+
 
-Répartition du journal d’audit
-+--------+----+
-| action | nb |
-+--------+----+
-| DELETE |  2 |
-| INSERT |  9 |
-| UPDATE | 10 |
-+--------+----+
+Répartition du journal commun
++----------------------+---------------+----+
+| table_name           | action        | nb |
++----------------------+---------------+----+
+| appointment_requests | DELETE        |  2 |
+| appointment_requests | INSERT        |  9 |
+| appointment_requests | UPDATE        |  9 |
+| appointments         | DELETE        |  1 |
+| appointments         | INSERT        | 24 |
+| appointments         | UPDATE        |  3 |
+| clients              | ACCESS_DENIED |  2 |
+| clients              | DELETE        |  1 |
+| clients              | INSERT        | 15 |
+| products             | INSERT        |  8 |
+| purchases            | INSERT        | 27 |
++----------------------+---------------+----+

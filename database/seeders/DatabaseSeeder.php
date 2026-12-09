@@ -6,7 +6,11 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Jeu d’essai complet : catalogue, comptes internes et scénario de rendez-vous.
+ * Jeu d’essai du site vitrine.
+ *
+ * - Base autonome (essai local, tests) : crée le catalogue et les comptes du CRM, puis le scénario de demandes.
+ * - Base commune : le catalogue et les comptes viennent du jeu d’essai du CRM ; firstOrCreate ne modifie rien
+ *   de ce qui existe déjà. Seules les demandes de rendez-vous sont ajoutées.
  *
  * Les événements Eloquent restent actifs (pas de WithoutModelEvents) :
  * chaque opération du scénario alimente donc la table audit_logs.
@@ -17,18 +21,21 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(ProductSeeder::class);
 
-        // Mot de passe de tous les comptes du jeu d’essai : « password » (voir README).
+        // Mêmes comptes que le CRM (identifiants AD). Mot de passe local « password » (voir README).
         $accounts = [
-            ['Claire Dubois', 'claire.dubois@infotools.local', User::ROLE_RESPONSABLE],
-            ['Julien Morel', 'julien.morel@infotools.local', User::ROLE_COMMERCIAL],
-            ['Sarah Benali', 'sarah.benali@infotools.local', User::ROLE_COMMERCIAL],
-            ['Thomas Lefèvre', 'thomas.lefevre@infotools.local', User::ROLE_COMMERCIAL],
+            ['claire.leroy', 'Claire Leroy', User::ROLE_RESPONSABLE],
+            ['alice.martin', 'Alice Martin', User::ROLE_COMMERCIAL],
+            ['bob.durand', 'Bob Durand', User::ROLE_COMMERCIAL],
+            ['david.moreau', 'David Moreau', User::ROLE_COMMERCIAL],
         ];
 
-        foreach ($accounts as [$name, $email, $role]) {
-            User::factory()->create(['name' => $name, 'email' => $email, 'role' => $role]);
+        foreach ($accounts as [$username, $name, $role]) {
+            User::firstOrCreate(
+                ['username' => $username],
+                ['name' => $name, 'email' => $username.'@corp.local', 'role' => $role, 'password' => 'password'],
+            );
         }
 
-        $this->call(AppointmentSeeder::class);
+        $this->call(AppointmentRequestSeeder::class);
     }
 }

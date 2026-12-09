@@ -1,4 +1,4 @@
-{{-- Fiche détaillée d’un produit du catalogue (lu en base par son slug). --}}
+{{-- Fiche détaillée d’un produit du catalogue (table products du CRM, retrouvé par sa référence sku). --}}
 <x-layouts.site :title="$product->name" :description="$product->description" class="mx-auto max-w-3xl px-6 py-12">
     <a href="{{ route('home') }}#produits" class="text-sm font-medium underline hover:text-brand">Retour aux produits</a>
 
