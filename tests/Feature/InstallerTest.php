@@ -46,6 +46,30 @@ test('relancée sur une base existante, elle ne fait que migrer et ne duplique r
         ->and(Product::count())->toBe(8);
 });
 
+test('une ancienne base du site (prix en price_cents) est mise de côté puis recréée', function () {
+    $base = database_path('database.sqlite');
+    $sauvegarde = file_exists($base) ? file_get_contents($base) : null;
+
+    try {
+        @unlink($base.'.ancien');
+        touch($base);
+        utiliserBaseSqlite($base);
+        DB::statement('create table migrations (id integer primary key, migration varchar, batch integer)');
+        DB::table('migrations')->insert(['migration' => '2026_11_18_000001_create_vitrine_tables', 'batch' => 1]);
+        DB::statement('create table products (id integer primary key, price_cents integer)');
+
+        $this->artisan('vitrine:installer')->assertSuccessful();
+
+        expect(file_exists($base.'.ancien'))->toBeTrue()
+            ->and(Schema::hasColumn('products', 'price'))->toBeTrue()
+            ->and(Product::count())->toBe(8);
+    } finally {
+        DB::purge('sqlite');
+        @unlink($base.'.ancien');
+        $sauvegarde === null ? @unlink($base) : file_put_contents($base, $sauvegarde);
+    }
+});
+
 test('sur une base partagée déjà remplie (cas du CRM), seule la table du site est ajoutée', function () {
     utiliserBaseSqlite($this->baseTemporaire);
     touch($this->baseTemporaire);
