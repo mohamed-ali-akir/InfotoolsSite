@@ -1,5 +1,7 @@
 # InfoTools – Site vitrine (AP BTS SIO, SLAM mission 3)
 
+[![Tests](https://github.com/mohamed-ali-akir/InfotoolsSite/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamed-ali-akir/InfotoolsSite/actions/workflows/tests.yml)
+
 Site internet de présentation de la société **InfoTools**, éditeur de logiciels de gestion et intégrateur d’infrastructure :
 
 - présentation de l’entreprise ;
@@ -17,6 +19,8 @@ Code source : **https://github.com/mohamed-ali-akir/InfotoolsSite**
 ```bash
 git clone https://github.com/mohamed-ali-akir/InfotoolsSite.git
 ```
+
+À chaque push, GitHub Actions (`.github/workflows/tests.yml`) installe le projet en PHP 8.4 avec Pest 5, lance les tests sur SQLite et sur MySQL 8.4, charge le jeu d’essai, exécute les requêtes d’analyse, vérifie la couverture (minimum 60 %) et compile le CSS et le JS.
 
 ## Installation
 
