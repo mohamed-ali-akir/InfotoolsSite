@@ -1,0 +1,109 @@
+Intégration continue GitHub Actions – run 48310574466 (PHP 8.4)
+https://github.com/mohamed-ali-akir/InfotoolsSite/actions/runs/48310574466
+Base commune SQLite : le CRM (dépôt mohamed-ali-akir/infotools) crée sa base avec
+« php artisan migrate:fresh --seed », puis le site se branche sur ce fichier (DB_DATABASE).
+
+> Illuminate\Foundation\ComposerScripts::postAutoloadDump
+> @php artisan package:discover --ansi
+
+   INFO  Discovering packages.  
+
+  laravel/boost ......................................................... DONE
+  laravel/mcp ........................................................... DONE
+  laravel/pail .......................................................... DONE
+  laravel/pao ........................................................... DONE
+  laravel/roster ........................................................ DONE
+  laravel/sanctum ....................................................... DONE
+  laravel/tinker ........................................................ DONE
+  nesbot/carbon ......................................................... DONE
+  nunomaduro/collision .................................................. DONE
+  nunomaduro/termwind ................................................... DONE
+  pestphp/pest-plugin-laravel ........................................... DONE
+
+90 packages you are using are looking for funding.
+Use the `composer fund` command to find out more!
+
+   INFO  Application key set successfully.  
+
+
+   INFO  Preparing database.  
+
+  Creating migration table ..................................... 415.50ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000000_create_users_table ........................... 6.27ms DONE
+  0001_01_01_000001_create_cache_table ........................... 3.59ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 6.16ms DONE
+  2026_10_14_000001_add_username_to_users_table ................. 64.80ms DONE
+  2026_10_14_000002_create_crm_tables ........................... 11.08ms DONE
+  2026_10_14_114739_create_personal_access_tokens_table .......... 3.75ms DONE
+  2026_11_29_000001_add_composite_indexes_to_crm_tables .......... 2.85ms DONE
+  2026_12_01_000001_add_filter_indexes ........................... 2.82ms DONE
+  2026_12_05_000001_add_clients_name_and_appointments_client_indexes  2.20ms DONE
+
+
+   INFO  Seeding database.  
+
+$ export DB_CONNECTION=sqlite DB_DATABASE="$GITHUB_WORKSPACE/crm/database/database.sqlite"
+export DB_CONNECTION=sqlite DB_DATABASE="$GITHUB_WORKSPACE/crm/database/database.sqlite"
+php artisan migrate --force | tee /tmp/migrate-sqlite.log
+test "$(grep -c DONE /tmp/migrate-sqlite.log)" -eq 1
+grep -q create_appointment_requests_table /tmp/migrate-sqlite.log
+php artisan db:seed --class=AppointmentRequestSeeder --force
+
+   INFO  Running migrations.  
+
+  2026_12_09_000001_create_appointment_requests_table ........... 31.51ms DONE
+
+
+   INFO  Seeding database.  
+
+  Database\Seeders\AppointmentRequestSeeder .......................... RUNNING  
+  Database\Seeders\AppointmentRequestSeeder ....................... 62 ms DONE  
+
+$ export DB_CONNECTION=sqlite DB_DATABASE="$GITHUB_WORKSPACE/crm/database/database.sqlite"
+export DB_CONNECTION=sqlite DB_DATABASE="$GITHUB_WORKSPACE/crm/database/database.sqlite"
+php artisan serve --port=8001 > /tmp/serve-sqlite.log 2>&1 &
+sleep 3
+curl -sf http://127.0.0.1:8001/ > /tmp/accueil-sqlite.html
+grep -oE '[0-9 ]+,[0-9]{2} €' /tmp/accueil-sqlite.html
+grep -q '390,00 €' /tmp/accueil-sqlite.html
+! grep -q '>0,00 €' /tmp/accueil-sqlite.html
+curl -sf http://127.0.0.1:8001/produits/IT-CRM-PRO | grep -q '390,00 €'
+command -v sqlite3 || sudo apt-get install -y sqlite3
+sqlite3 -header -column "$DB_DATABASE" "SELECT table_name, action, COUNT(*) AS lignes FROM audit_logs GROUP BY table_name, action ORDER BY table_name, action;"
+sed -n '/Version SQLite/,$p' docs/requetes-analyse-audit.sql > /tmp/requetes-sqlite.sql
+sqlite3 -header -column "$DB_DATABASE" < /tmp/requetes-sqlite.sql
+390,00 €
+240,00 €
+290,00 €
+90,00 €
+/usr/bin/sqlite3
+table_name            action         lignes
+--------------------  -------------  ------
+appointment_requests  DELETE         2     
+appointment_requests  INSERT         8     
+appointment_requests  UPDATE         9     
+appointments          DELETE         1     
+appointments          INSERT         24    
+appointments          UPDATE         3     
+clients               ACCESS_DENIED  2     
+clients               DELETE         1     
+clients               INSERT         15    
+products              INSERT         8     
+purchases             INSERT         27    
+table_name            row_id  semaine  nb_modifications
+--------------------  ------  -------  ----------------
+appointment_requests  1       2026-49  4               
+appointments          6       2026-49  3               
+id  name          role         nb_suppressions
+--  ------------  -----------  ---------------
+3   Bob Durand    commercial   2              
+1   Claire Leroy  responsable  1              
+4   David Moreau  commercial   1              
+$ php artisan migrate --force | tee /tmp/migrate-crm.log
+php artisan migrate --force | tee /tmp/migrate-crm.log
+grep -qi "nothing to migrate" /tmp/migrate-crm.log
+
+   INFO  Nothing to migrate.  
