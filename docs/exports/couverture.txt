@@ -1,19 +1,18 @@
-Exécution GitHub Actions du 09/12/2026 – PHP 8.4.28, Pest 5.3.7, Composer 2.11.3
-Run : https://github.com/mohamed-ali-akir/InfotoolsSite/actions/runs/48305635987
+Exécution GitHub Actions du 09/12/2026 – PHP 8.4.28, Pest 5.3.7
+Run : https://github.com/mohamed-ali-akir/InfotoolsSite/actions/runs/48308250297
 
 $ php artisan test --coverage --min=60   (pcov)
-
   Http/Controllers/AppointmentRequestController ....................... 100.0%  
   Http/Controllers/Controller ......................................... 100.0%  
   Http/Controllers/HomeController ..................................... 100.0%  
   Http/Controllers/ProductController .................................. 100.0%  
   Http/Requests/StoreAppointmentRequest ............................... 100.0%  
   Mail/AppointmentReceived ............................................ 100.0%  
-  Models/Appointment .................................................. 100.0%  
+  Models/AppointmentRequest ........................................... 100.0%  
   Models/AuditLog ..................................................... 100.0%  
   Models/Product ...................................................... 100.0%  
   Models/User ......................................................... 100.0%  
-  Observers/AppointmentObserver ....................................... 100.0%  
+  Observers/AppointmentRequestObserver ................................ 100.0%  
   Providers/AppServiceProvider ........................................ 100.0%  
   ────────────────────────────────────────────────────────────────────────────  
                                                                 Total: 100.0 %  

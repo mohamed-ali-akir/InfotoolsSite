@@ -56,7 +56,7 @@ gantt
 | Formulaire et validation | 11/11 → 17/11 | 25/11 | + 1 semaine |
 | Journal d’audit | 18/11 → 24/11 | 25/11 | + 1 jour |
 | Raccordement MySQL | 14/10 | 02/12 → 09/12 | erreur de configuration (`DB_CONNECTION=MySQL` au lieu de `mysql`), corrigée le 09/12 |
-| Tests, sécurité | 25/11 → 01/12 | 25/11 puis 09/12 | complétés le 09/12 (42 tests, couverture 100 %, exécutés sur SQLite et MariaDB) |
+| Tests, sécurité | 25/11 → 01/12 | 25/11 puis 09/12 | complétés le 09/12 (45 tests, couverture 100 %, exécutés sur SQLite, MySQL 8.4 et la base commune du CRM) |
 | Documentation, rapports | 25/11 → 01/12 | 09/12 | + 1 semaine |
 | Contenu InfoTools | inclus dans les pages | 09/12 | le site présentait d’abord une autre entreprise ; contenu corrigé |
 | Alignement sur le schéma commun du CRM | 07/10 → 13/10 (modèle de données partagé) | 09/12 | le site avait son propre schéma (prix à 0 € sur la base commune) ; aligné sur `products.price`, `sku` et `appointment_requests` |

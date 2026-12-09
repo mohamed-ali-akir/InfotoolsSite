@@ -1,0 +1,71 @@
+Exécution GitHub Actions du 09/12/2026 – PHP 8.4.28, Pest 5.3.7
+Run : https://github.com/mohamed-ali-akir/InfotoolsSite/actions/runs/48308250297
+
+Base commune : schéma et jeu d’essai du dépôt CRM (mohamed-ali-akir/infotools) importés dans MySQL 8.4,
+puis migration du site, scénario de demandes, page d’accueil et requêtes d’analyse.
+
+##[group]Run env $CRM_ENV php artisan migrate --force | tee /tmp/migrate.log
+env $CRM_ENV php artisan migrate --force | tee /tmp/migrate.log
+test "$(grep -c DONE /tmp/migrate.log)" -eq 1
+grep -q create_appointment_requests_table /tmp/migrate.log
+env $CRM_ENV php artisan db:seed --class=AppointmentRequestSeeder --force
+##[endgroup]
+
+   INFO  Running migrations.  
+
+  2026_12_09_000001_create_appointment_requests_table .......... 112.80ms DONE
+
+
+   INFO  Seeding database.  
+
+  Database\Seeders\AppointmentRequestSeeder .......................... RUNNING  
+  Database\Seeders\AppointmentRequestSeeder ....................... 63 ms DONE  
+
+##[group]Run env $CRM_ENV php artisan serve --port=8000 > /tmp/serve.log 2>&1 &
+env $CRM_ENV php artisan serve --port=8000 > /tmp/serve.log 2>&1 &
+sleep 3
+curl -sf http://127.0.0.1:8000/ > /tmp/accueil.html
+grep -oE '[0-9 ]+,[0-9]{2} €' /tmp/accueil.html
+grep -q '390,00 €' /tmp/accueil.html
+! grep -q '>0,00 €' /tmp/accueil.html
+curl -sf http://127.0.0.1:8000/produits/IT-CRM-PRO | grep -q '390,00 €'
+##[endgroup]
+390,00 €
+240,00 €
+290,00 €
+90,00 €
+##[group]Run sed -n '/Version MySQL/,/Version SQLite/p' docs/requetes-analyse-audit.sql > /tmp/requetes.sql
+sed -n '/Version MySQL/,/Version SQLite/p' docs/requetes-analyse-audit.sql > /tmp/requetes.sql
+mysql -h 127.0.0.1 -uinfotools -pci-password --default-character-set=utf8mb4 -t infotools_crm < /tmp/requetes.sql | head -30
+##[endgroup]
+mysql: [Warning] Using a password on the command line interface can be insecure.
++----------------------+--------+---------+------------------+
+| table_name           | row_id | semaine | nb_modifications |
++----------------------+--------+---------+------------------+
+| appointment_requests |      1 |  202650 |                4 |
+| appointments         |      6 |  202649 |                3 |
++----------------------+--------+---------+------------------+
++----+--------------+-------------+-----------------+
+| id | name         | role        | nb_suppressions |
++----+--------------+-------------+-----------------+
+|  3 | Bob Durand   | commercial  |               2 |
+|  1 | Claire Leroy | responsable |               1 |
+|  4 | David Moreau | commercial  |               1 |
++----+--------------+-------------+-----------------+
++-----+---------+----------------------+--------+---------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------+---------------------+
+| id  | user_id | table_name           | row_id | action        | changed                                                                                                                                                                                                                                                                                                                                                                                                         | ip        | created_at          |
++-----+---------+----------------------+--------+---------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------+---------------------+
+|   1 |    NULL | products             |      1 | INSERT        | {"after": {"id": 1, "sku": "IT-CRM-PRO", "name": "InfoTools CRM Pro", "price": 390, "stock": 500, "description": "Licence annuelle du CRM, par utilisateur"}}                                                                                                                                                                                                                                                   | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   2 |    NULL | products             |      2 | INSERT        | {"after": {"id": 2, "sku": "IT-FACT", "name": "InfoTools Facturation", "price": 240, "stock": 500, "description": "Module de facturation et devis, licence annuelle"}}                                                                                                                                                                                                                                          | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   3 |    NULL | products             |      3 | INSERT        | {"after": {"id": 3, "sku": "IT-STOCK", "name": "InfoTools Stock", "price": 290, "stock": 500, "description": "Gestion des stocks multi-entrepôts, licence annuelle"}}                                                                                                                                                                                                                                           | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   4 |    NULL | products             |      4 | INSERT        | {"after": {"id": 4, "sku": "IT-MOBILE", "name": "InfoTools Mobile", "price": 90, "stock": 1000, "description": "Application mobile commerciaux, par appareil"}}                                                                                                                                                                                                                                                 | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   5 |    NULL | products             |      5 | INSERT        | {"after": {"id": 5, "sku": "SRV-TOUR-1", "name": "Serveur tour PME", "price": 2150, "stock": 12, "description": "Serveur 8 cœurs, 32 Go RAM, 2 × 1 To RAID 1"}}                                                                                                                                                                                                                                                 | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   6 |    NULL | products             |      6 | INSERT        | {"after": {"id": 6, "sku": "NAS-4B", "name": "NAS 4 baies", "price": 980, "stock": 20, "description": "Stockage réseau pour sauvegardes, 4 × 4 To"}}                                                                                                                                                                                                                                                            | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   7 |    NULL | products             |      7 | INSERT        | {"after": {"id": 7, "sku": "SW-24P", "name": "Switch 24 ports PoE", "price": 420, "stock": 35, "description": "Switch administrable gigabit, 24 ports PoE+"}}                                                                                                                                                                                                                                                   | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   8 |    NULL | products             |      8 | INSERT        | {"after": {"id": 8, "sku": "PREST-INST", "name": "Installation sur site", "price": 650, "stock": 100, "description": "Journée d'installation et de paramétrage par un technicien"}}                                                                                                                                                                                                                             | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   9 |    NULL | clients              |      1 | INSERT        | {"after": {"id": 1, "name": "Rémy Delahaye", "email": "rene07@example.net", "phone": "0639981234", "status": "prospect", "address": "chemin de Martin", "company": "Pons", "user_id": 2}}                                                                                                                                                                                                                       | 127.0.0.1 | 2026-12-03 20:53:19 |
+|  10 |    NULL | clients              |      2 | INSERT        | {"after": {"id": 2, "name": "Michelle Roche", "email": "thierry.colin@example.net", "phone": "0639981234", "status": "prospect", "address": "53, chemin Carpentier", "company": "Olivier", "user_id": 2}}                                                                                                                                                                                                       | 127.0.0.1 | 2026-12-03 20:53:19 |
+|  11 |    NULL | appointments         |      1 | INSERT        | {"after": {"id": 1, "notes": null, "subject": "Découverte des besoins", "user_id": 2, "client_id": 1, "starts_at": "2026-12-06 10:00:00"}}                                                                                                                                                                                                                                                                      | 127.0.0.1 | 2026-12-03 20:53:19 |
+|  12 |    NULL | appointments         |      2 | INSERT        | {"after": {"id": 2, "notes": null, "subject": "Découverte des besoins", "user_id": 2, "client_id": 2, "starts_at": "2026-12-24 10:00:00"}}                                                                                                                                                                                                                                                                      | 127.0.0.1 | 2026-12-03 20:53:19 |
+|  13 |    NULL | clients              |      3 | INSERT        | {"after": {"id": 3, "name": "Marie Marechal", "email": "sylvie31@example.com", "phone": "0639981234", "status": "client", "address": "91, impasse de Bonnin", "company": "Imbert", "user_id": 2}}                                                                                                                                                                                                               | 127.0.0.1 | 2026-12-03 20:53:19 |
+|  14 |    NULL | clients              |      4 | INSERT        | {"after": {"id": 4, "name": "Dominique Teixeira", "email": "dumas.isabelle@example.net", "phone": "0639981234", "status": "client", "address": "13, rue Élisabeth Munoz", "company": "Fernandez", "user_id": 2}}                                                                                                                                                                                                | 127.0.0.1 | 2026-12-03 20:53:19 |

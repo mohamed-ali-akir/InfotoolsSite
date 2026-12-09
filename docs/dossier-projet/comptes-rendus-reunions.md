@@ -43,7 +43,7 @@ Un compte rendu par séance d’AP. Groupe : Mohamed Ali Akir et Wesley Abdallah
 ## Réunion du 09/12/2026 – Corrections avant évaluation
 
 - **Participants** : Mohamed Ali Akir, Wesley Abdallah
-- **Travail réalisé** : contenu du site recentré sur InfoTools (présentation, catalogue de logiciels) ; configuration MySQL corrigée ; jeu d’essai (1 responsable, 3 commerciaux, scénario de rendez-vous) ; journal d’audit étendu aux UPDATE et DELETE ; 42 tests automatisés (couverture 100 %), exécutés sur SQLite et MariaDB ; documentation technique et utilisateur ; export du journal d’audit.
+- **Travail réalisé** : contenu du site recentré sur InfoTools (présentation, catalogue de logiciels) ; configuration MySQL corrigée ; jeu d’essai (1 responsable, 3 commerciaux, scénario de rendez-vous) ; journal d’audit étendu aux UPDATE et DELETE ; 45 tests automatisés (couverture 100 %), exécutés sur SQLite, MySQL 8.4 et la base commune du CRM ; documentation technique et utilisateur ; export du journal d’audit.
 - **Problème constaté** : branché sur la base commune, le site affichait des prix à 0,00 €. Il lisait `price_cents`, alors que la table `products` du CRM stocke le prix dans `price`.
 - **Correction** : le site est aligné sur le schéma commun du CRM (`SCHEMA-COMMUN.md`). Il lit `price` et `sku`, enregistre les demandes dans `appointment_requests` et remplit `ip` dans le journal. Les produits phares sont choisis par référence dans la configuration. Un test d’intégration sur le schéma du CRM est ajouté dans GitHub Actions.
 - **Décisions** : livrer les assets compilés (`public/build`) ; retirer du rendu `.env`, `vendor`, `node_modules` et les logs.
