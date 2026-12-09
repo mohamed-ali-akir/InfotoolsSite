@@ -1,3 +1,15 @@
+Exécution GitHub Actions du 09/12/2026 – PHP 8.4.28, Pest 5.3.7, Composer 2.11.3
+Run : https://github.com/mohamed-ali-akir/InfotoolsSite/actions/runs/48305635987
+
+$ DB_CONNECTION=mysql … php artisan test   (MySQL 8.4)
+env $MYSQL_ENV php artisan test
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
 
    PASS  Tests\Unit\ProductTest
   ✓ le prix est affiché au format français with dataset "centaines"      0.01s  
@@ -12,10 +24,10 @@
   ✓ l’illustration est choisie d’après le nom du produit with ('Produit inconnu', 'generique')
 
    PASS  Tests\Feature\AppointmentRequestTest
-  ✓ la page d’accueil affiche uniquement les produits phares             0.19s  
-  ✓ une demande valide est enregistrée et journalisée en INSERT          0.03s  
-  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.01s  
-  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.01s  
+  ✓ la page d’accueil affiche uniquement les produits phares             0.36s  
+  ✓ une demande valide est enregistrée et journalisée en INSERT          0.04s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.02s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.02s  
   ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.01s  
   ✓ les saisies invalides sont refusées côté serveur with dataset "télé… 0.01s  
   ✓ les saisies invalides sont refusées côté serveur with dataset "télé… 0.01s  
@@ -24,33 +36,32 @@
   ✓ les saisies invalides sont refusées côté serveur with dataset "date… 0.01s  
   ✓ les saisies invalides sont refusées côté serveur with dataset "inje… 0.01s  
   ✓ les saisies invalides sont refusées côté serveur with dataset "robo… 0.01s  
-  ✓ le statut et le commercial ne peuvent pas être imposés par le visit… 0.01s  
-  ✓ le script injecté est échappé à l’affichage                          0.01s  
-  ✓ le dépôt de demandes est limité à 5 par minute                       0.03s  
+  ✓ le statut et le commercial ne peuvent pas être imposés par le visit… 0.02s  
+  ✓ le script injecté est échappé à l’affichage                          0.02s  
+  ✓ le dépôt de demandes est limité à 5 par minute                       0.04s  
 
    PASS  Tests\Feature\AuditLogTest
-  ✓ l’affectation par le responsable est tracée en UPDATE avec l’avant…  0.02s  
+  ✓ l’affectation par le responsable est tracée en UPDATE avec l’avant…  0.04s  
   ✓ une sauvegarde sans changement n’ajoute aucune ligne                 0.01s  
-  ✓ la suppression est tracée en DELETE avec l’état avant                0.01s  
-  ✓ un simple touch (seul updated_at change) n’ajoute aucune ligne       0.01s  
+  ✓ la suppression est tracée en DELETE avec l’état avant                0.03s  
+  ✓ un simple touch (seul updated_at change) n’ajoute aucune ligne       0.02s  
 
    PASS  Tests\Feature\JeuEssaiTest
-  ✓ le jeu d’essai contient un responsable et plusieurs commerciaux      0.04s  
-  ✓ le catalogue présente quatre produits phares InfoTools               0.04s  
-  ✓ chaque commercial a ses propres rendez-vous                          0.05s  
-  ✓ le journal d’audit contient des INSERT, UPDATE et DELETE             0.04s  
-  ✓ les deux requêtes d’analyse renvoient des résultats sur le jeu d’es… 0.04s  
-  ✓ les rôles et le commercial affecté sont accessibles depuis les modè… 0.04s  
+  ✓ le jeu d’essai contient un responsable et plusieurs commerciaux      0.07s  
+  ✓ le catalogue présente quatre produits phares InfoTools               0.07s  
+  ✓ chaque commercial a ses propres rendez-vous                          0.07s  
+  ✓ le journal d’audit contient des INSERT, UPDATE et DELETE             0.07s  
+  ✓ les deux requêtes d’analyse renvoient des résultats sur le jeu d’es… 0.07s  
+  ✓ les rôles et le commercial affecté sont accessibles depuis les modè… 0.07s  
 
    PASS  Tests\Feature\SitePagesTest
-  ✓ la fiche produit s’affiche                                           0.01s  
+  ✓ la fiche produit s’affiche                                           0.02s  
   ✓ un produit inconnu renvoie une erreur 404                            0.01s  
   ✓ les mentions légales sont accessibles                                0.01s  
   ✓ la page d’accueil présente InfoTools                                 0.01s  
-  ✓ un e-mail de confirmation est envoyé au prospect                     0.01s  
+  ✓ un e-mail de confirmation est envoyé au prospect                     0.02s  
   ✓ la date souhaitée est écrite en français dans l’e-mail               0.01s  
   ✓ une vraie photo du produit est utilisée en priorité                  0.01s  
 
   Tests:    42 passed (104 assertions)
-  Duration: 0.79s
-
+  Duration: 1.36s

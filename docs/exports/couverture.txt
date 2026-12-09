@@ -1,3 +1,8 @@
+Exécution GitHub Actions du 09/12/2026 – PHP 8.4.28, Pest 5.3.7, Composer 2.11.3
+Run : https://github.com/mohamed-ali-akir/InfotoolsSite/actions/runs/48305635987
+
+$ php artisan test --coverage --min=60   (pcov)
+
   Http/Controllers/AppointmentRequestController ....................... 100.0%  
   Http/Controllers/Controller ......................................... 100.0%  
   Http/Controllers/HomeController ..................................... 100.0%  

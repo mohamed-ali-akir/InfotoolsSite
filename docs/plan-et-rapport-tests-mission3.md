@@ -20,16 +20,22 @@
 
 ## 2. Rapport d’exécution
 
-Exécution du 09/12/2026 : **42 tests réussis, 104 assertions, 0 échec**, sur les deux moteurs :
+Exécution du 09/12/2026 par **GitHub Actions**, avec la configuration exigée par le projet : **PHP 8.4.28, Pest 5.3.7**, dépendances installées depuis `composer.lock`. Résultat : **42 tests réussis, 104 assertions, 0 échec**, sur les deux moteurs.
 
-| Base | Commande | Résultat | Sortie |
-|---|---|---|---|
-| SQLite en mémoire (`phpunit.xml`) | `php artisan test` | 42/42 | [exports/resultats-tests.txt](exports/resultats-tests.txt) |
-| MariaDB 10.11 (compatible MySQL), base `infotools_test` | `DB_CONNECTION=mysql DB_DATABASE=infotools_test php artisan test` | 42/42 | [exports/resultats-tests-mysql.txt](exports/resultats-tests-mysql.txt) |
+Run : https://github.com/mohamed-ali-akir/InfotoolsSite/actions/runs/48305635987 (workflow `.github/workflows/tests.yml`, relancé à chaque push)
 
-**Environnement de cette exécution** : PHP 8.3.6, Pest 4 / PHPUnit 12. Le projet livré cible PHP 8.4 avec Pest 5 (`composer.lock`) ; PHP 8.4 n’était pas disponible sur la machine de vérification. Le code de l’application et des tests est identique ; seule la version de l’outil de test diffère. À refaire sur le poste de développement (PHP 8.4) : `php artisan test`, puis capture d’écran.
+| Étape du workflow | Résultat | Sortie |
+|---|---|---|
+| Tests – SQLite en mémoire (`phpunit.xml`) | 42/42 | [exports/resultats-tests.txt](exports/resultats-tests.txt) |
+| Tests – MySQL 8.4 | 42/42 | [exports/resultats-tests-mysql.txt](exports/resultats-tests-mysql.txt) |
+| Migrations et jeu d’essai sur MySQL 8.4 | réussi | [exports/ci-github-actions-php84.log](exports/ci-github-actions-php84.log) |
+| Requêtes d’analyse sur MySQL 8.4 | 1 RDV modifié 4 fois ; 2 suppressions | [exports/resultats-requetes-analyse-ci-mysql84.txt](exports/resultats-requetes-analyse-ci-mysql84.txt) |
+| Couverture (minimum 60 %) | 100 % | [exports/couverture.txt](exports/couverture.txt) |
+| Build CSS / JS | réussi | journal complet ci-dessus |
 
 ![Exécution des tests](captures/08-execution-tests.png)
+
+Les tests ont aussi été rejoués sur une machine de vérification (PHP 8.3, MariaDB 10.11), avec le même résultat (42/42).
 
 Vérifications manuelles dans le navigateur (captures dans `docs/captures/`) :
 
@@ -42,15 +48,15 @@ Vérifications manuelles dans le navigateur (captures dans `docs/captures/`) :
 
 ## 3. Journal d’audit
 
-- Export complet de la base MySQL `infotools` après `php artisan migrate:fresh --seed` et une demande déposée par le formulaire du site : [exports/audit_logs.csv](exports/audit_logs.csv) (21 lignes : 9 INSERT, 10 UPDATE, 2 DELETE ; la ligne 21 est la demande du site).
-- Requêtes d’analyse : [requetes-analyse-audit.sql](requetes-analyse-audit.sql) ; résultats sur MariaDB : [exports/resultats-requetes-analyse-mysql.txt](exports/resultats-requetes-analyse-mysql.txt). La version SQLite est vérifiée par le test automatisé `les deux requêtes d’analyse renvoient des résultats sur le jeu d’essai`.
+- Export complet de la base MySQL `infotools` (MariaDB 10.11) après `php artisan migrate:fresh --seed` et une demande déposée par le formulaire du site : [exports/audit_logs.csv](exports/audit_logs.csv) (21 lignes : 9 INSERT, 10 UPDATE, 2 DELETE ; la ligne 21 est la demande du site).
+- Requêtes d’analyse : [requetes-analyse-audit.sql](requetes-analyse-audit.sql) ; résultats sur MariaDB 10.11 : [exports/resultats-requetes-analyse-mysql.txt](exports/resultats-requetes-analyse-mysql.txt) et sur MySQL 8.4 (GitHub Actions) : [exports/resultats-requetes-analyse-ci-mysql84.txt](exports/resultats-requetes-analyse-ci-mysql84.txt). La version SQLite est vérifiée par le test automatisé `les deux requêtes d’analyse renvoient des résultats sur le jeu d’essai`.
 
 ## 4. Couverture
 
-Mesurée avec PCOV : **100 % des lignes du dossier `app/`** (exigence du sujet : au moins 60 %).
+Mesurée avec PCOV dans GitHub Actions (PHP 8.4) : **100 % des lignes du dossier `app/`** (exigence du sujet : au moins 60 %). Le workflow échoue si le taux descend sous 60 % (`--min=60`).
 
 - Résumé : [exports/couverture.txt](exports/couverture.txt) et capture [captures/09-couverture.png](captures/09-couverture.png)
-- Rapport détaillé, ligne par ligne : [exports/couverture-html/index.html](exports/couverture-html/index.html)
+- Rapport détaillé, ligne par ligne : [exports/couverture-html/index.html](exports/couverture-html/index.html) (généré localement ; même taux que dans GitHub Actions en PHP 8.4)
 - Format Clover (outils d’intégration continue) : [exports/couverture-clover.xml](exports/couverture-clover.xml)
 
 ![Couverture](captures/09-couverture.png)
