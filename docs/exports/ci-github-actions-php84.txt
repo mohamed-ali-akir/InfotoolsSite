@@ -1,0 +1,1126 @@
+Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {8628909e-4b1c-4bad-94cd-cd30ad8f68ea}
+Region: centralus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+26.04.1
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-26.04
+Version: 20261129.15.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+Packages: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'shivammathur/setup-php@v2' (SHA:eb7c497e18156a6bbabfef1d3a82760b9eda3962)
+Complete job name: PHP 8.4 – SQLite et MySQL 8.4
+##[group]Checking docker version
+##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+'1.54'
+Docker daemon API version: '1.54'
+##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+'1.54'
+Docker client API version: '1.54'
+##[endgroup]
+##[group]Clean up resources from previous jobs
+##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=499c4c"
+##[command]/usr/bin/docker network prune --force --filter "label=499c4c"
+##[endgroup]
+##[group]Create local container network
+##[command]/usr/bin/docker network create --label 499c4c github_network_06184908050e41cf8ba361f897c65511
+76e402bcaf066a757dbed833db96c2b0647720682a110db4618377fcd52b94f5
+##[endgroup]
+##[group]Starting mysql service container
+##[command]/usr/bin/docker pull mysql:8.4
+8.4: Pulling from library/mysql
+70d17fb929f0: Pulling fs layer
+51bf5a4ee339: Pulling fs layer
+4a474cbbca80: Pulling fs layer
+14ebe452d8f4: Pulling fs layer
+8acca03bca52: Pulling fs layer
+ab3fdfa7a225: Pulling fs layer
+32785181df94: Pulling fs layer
+37f7c69a0814: Pulling fs layer
+856508f7edef: Pulling fs layer
+3eb24cccd949: Pulling fs layer
+3eb24cccd949: Download complete
+1b7c5ae040d1: Download complete
+8acca03bca52: Download complete
+70d17fb929f0: Download complete
+51bf5a4ee339: Download complete
+14ebe452d8f4: Download complete
+32785181df94: Download complete
+856508f7edef: Download complete
+4a474cbbca80: Download complete
+f033f85e7a0a: Download complete
+ab3fdfa7a225: Download complete
+37f7c69a0814: Download complete
+8acca03bca52: Pull complete
+32785181df94: Pull complete
+4a474cbbca80: Pull complete
+51bf5a4ee339: Pull complete
+14ebe452d8f4: Pull complete
+856508f7edef: Pull complete
+3eb24cccd949: Pull complete
+ab3fdfa7a225: Pull complete
+70d17fb929f0: Pull complete
+37f7c69a0814: Pull complete
+Digest: sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+Status: Downloaded newer image for mysql:8.4
+docker.io/library/mysql:8.4
+##[command]/usr/bin/docker create --name 712afba89de44dac883d1ac125a43870_mysql84_da5595 --label 499c4c --network github_network_06184908050e41cf8ba361f897c65511 --network-alias mysql -p 3306:3306 --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-root-password" --health-interval=5s --health-timeout=5s --health-retries=30 -e "MYSQL_DATABASE=infotools_test" -e "MYSQL_USER=infotools" -e "MYSQL_PASSWORD=ci-password" -e "MYSQL_ROOT_PASSWORD=ci-root-password" -e GITHUB_ACTIONS=true -e CI=true mysql:8.4
+37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd
+##[command]/usr/bin/docker start 37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd
+37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd
+##[command]/usr/bin/docker ps --all --filter id=37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd Up Less than a second (health: starting)
+##[command]/usr/bin/docker port 37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd
+3306/tcp -> 0.0.0.0:3306
+3306/tcp -> [::]:3306
+##[endgroup]
+##[group]Waiting for all services to be ready
+##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd
+starting
+mysql service is starting, waiting 2 seconds before checking again.
+##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd
+starting
+mysql service is starting, waiting 3 seconds before checking again.
+##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd
+starting
+mysql service is starting, waiting 6 seconds before checking again.
+##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd
+healthy
+mysql service is healthy.
+##[endgroup]
+##[group]Run actions/checkout@v4
+with:
+  repository: mohamed-ali-akir/InfotoolsSite
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+##[endgroup]
+Syncing repository: mohamed-ali-akir/InfotoolsSite
+##[group]Getting Git version info
+Working directory is '/home/runner/work/InfotoolsSite/InfotoolsSite'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/f740c48d-27df-46cb-84bf-698c8b881c20' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/InfotoolsSite/InfotoolsSite
+Deleting the contents of '/home/runner/work/InfotoolsSite/InfotoolsSite'
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/InfotoolsSite/InfotoolsSite
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/InfotoolsSite/InfotoolsSite/.git/
+[command]/usr/bin/git remote add origin https://github.com/mohamed-ali-akir/InfotoolsSite
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +61b2e8fc76cfb63b408d4d2b87922616202849d3:refs/remotes/origin/main
+From https://github.com/mohamed-ali-akir/InfotoolsSite
+ * [new ref]         61b2e8fc76cfb63b408d4d2b87922616202849d3 -> origin/main
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Switched to a new branch 'main'
+branch 'main' set up to track 'origin/main'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+61b2e8fc76cfb63b408d4d2b87922616202849d3
+##[group]Run shivammathur/setup-php@v2
+with:
+  php-version: 8.4
+  extensions: mbstring, xml, pdo_mysql, pdo_sqlite
+  coverage: pcov
+  ini-file: production
+  github-token: ***
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+##[endgroup]
+[command]/usr/bin/bash /home/runner/work/_actions/shivammathur/setup-php/v2/src/scripts/run.sh
+
+==> Setup PHP
+✓ PHP Installed PHP 8.4.28
+
+==> Setup Extensions
+✓ mbstring Enabled
+✓ xml Enabled
+✓ pdo_mysql Enabled
+✓ pdo_sqlite Enabled
+
+==> Setup Tools
+✓ composer Added composer 2.11.3
+
+==> Setup Coverage
+✓ pcov.enabled=1 Added to php.ini
+✓ pcov PCOV 1.0.12 enabled as coverage driver
+
+==> Sponsor setup-php
+✓ setup-php https://setup-php.com/sponsor
+##[group]Run php -v && composer --version
+php -v && composer --version
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+PHP 8.4.28 (cli) (built: Nov 21 2026 08:43:41) (NTS)
+Copyright (c) The PHP Group
+Zend Engine v4.4.28, Copyright (c) Zend Technologies
+    with Zend OPcache v8.4.28, Copyright (c), by Zend Technologies
+Composer version 2.11.3 2026-11-24 10:14:18
+PHP version 8.4.28 (/usr/bin/php8.4)
+Run the "diagnose" command to get more detailed diagnostics output.
+##[group]Run composer install --no-interaction --prefer-dist --no-progress
+composer install --no-interaction --prefer-dist --no-progress
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+Installing dependencies from lock file (including require-dev)
+Verifying lock file contents can be installed on current platform.
+Package operations: 132 installs, 0 updates, 0 removals
+  - Downloading pestphp/pest-plugin (v5.0.0)
+  - Downloading symfony/process (v8.1.10)
+  - Downloading symfony/polyfill-mbstring (v1.43.3)
+  - Downloading symfony/polyfill-intl-normalizer (v1.43.0)
+  - Downloading symfony/polyfill-intl-grapheme (v1.43.3)
+  - Downloading symfony/polyfill-ctype (v1.37.0)
+  - Downloading symfony/string (v8.1.10)
+  - Downloading symfony/deprecation-contracts (v3.8.1)
+  - Downloading psr/container (2.0.2)
+  - Downloading symfony/service-contracts (v3.8.1)
+  - Downloading symfony/polyfill-php85 (v1.44.0)
+  - Downloading symfony/console (v8.1.11)
+  - Downloading sebastian/environment (9.3.3)
+  - Downloading staabm/side-effects-detector (1.0.5)
+  - Downloading sebastian/version (7.1.0)
+  - Downloading sebastian/type (7.0.2)
+  - Downloading sebastian/recursion-context (8.0.1)
+  - Downloading sebastian/object-enumerator (8.1.0)
+  - Downloading sebastian/object-reflector (6.1.0)
+  - Downloading sebastian/global-state (9.0.1)
+  - Downloading sebastian/git-state (1.1.0)
+  - Downloading sebastian/file-filter (1.0.0)
+  - Downloading sebastian/exporter (8.2.1)
+  - Downloading sebastian/diff (9.0.1)
+  - Downloading sebastian/comparator (8.4.0)
+  - Downloading sebastian/cli-parser (5.0.1)
+  - Downloading phpunit/php-timer (9.0.0)
+  - Downloading phpunit/php-text-template (6.0.1)
+  - Downloading phpunit/php-invoker (7.0.0)
+  - Downloading phpunit/php-file-iterator (7.0.2)
+  - Downloading nikic/php-parser (v5.9.0)
+  - Downloading sebastian/lines-of-code (5.0.2)
+  - Downloading sebastian/complexity (6.0.0)
+  - Downloading phpunit/php-code-coverage (14.5.2)
+  - Downloading phar-io/version (3.2.1)
+  - Downloading phar-io/manifest (2.0.4)
+  - Downloading myclabs/deep-copy (1.14.0)
+  - Downloading phpunit/phpunit (13.4.7)
+  - Downloading jean85/pretty-package-versions (2.1.1)
+  - Downloading fidry/cpu-core-counter (1.4.1)
+  - Downloading brianium/paratest (v7.29.0)
+  - Downloading doctrine/inflector (2.1.1)
+  - Downloading doctrine/lexer (3.0.3)
+  - Downloading dragonmantank/cron-expression (v3.6.1)
+  - Downloading fakerphp/faker (v1.24.1)
+  - Downloading symfony/http-foundation (v8.1.11)
+  - Downloading fruitcake/php-cors (v1.4.0)
+  - Downloading guzzlehttp/promises (3.1.0)
+  - Downloading symfony/polyfill-php82 (v1.43.0)
+  - Downloading symfony/polyfill-php80 (v1.43.0)
+  - Downloading psr/http-message (2.0)
+  - Downloading psr/http-factory (1.1.0)
+  - Downloading guzzlehttp/psr7 (3.4.0)
+  - Downloading guzzlehttp/uri-template (v2.0.1)
+  - Downloading symfony/yaml (v8.1.11)
+  - Downloading voku/portable-ascii (2.1.1)
+  - Downloading phpoption/phpoption (1.10.0)
+  - Downloading graham-campbell/result-type (v1.2.0)
+  - Downloading vlucas/phpdotenv (v5.8.0)
+  - Downloading symfony/css-selector (v8.1.10)
+  - Downloading tijsverkoyen/css-to-inline-styles (v2.4.0)
+  - Downloading symfony/var-dumper (v8.1.10)
+  - Downloading symfony/polyfill-uuid (v1.43.0)
+  - Downloading symfony/uid (v8.1.9)
+  - Downloading symfony/routing (v8.1.11)
+  - Downloading symfony/polyfill-php86 (v1.43.0)
+  - Downloading symfony/polyfill-php84 (v1.43.0)
+  - Downloading symfony/polyfill-intl-idn (v1.43.0)
+  - Downloading symfony/mime (v8.1.10)
+  - Downloading psr/event-dispatcher (1.0.0)
+  - Downloading symfony/event-dispatcher-contracts (v3.8.1)
+  - Downloading symfony/event-dispatcher (v8.1.5)
+  - Downloading psr/log (3.0.2)
+  - Downloading egulias/email-validator (4.0.4)
+  - Downloading symfony/mailer (v8.1.10)
+  - Downloading symfony/error-handler (v8.1.10)
+  - Downloading symfony/http-kernel (v8.1.11)
+  - Downloading symfony/finder (v8.1.11)
+  - Downloading ramsey/collection (2.1.1)
+  - Downloading brick/math (1.0.0)
+  - Downloading ramsey/uuid (4.10.0)
+  - Downloading psr/simple-cache (3.0.0)
+  - Downloading nunomaduro/termwind (v2.4.1)
+  - Downloading symfony/translation-contracts (v3.8.1)
+  - Downloading symfony/translation (v8.1.11)
+  - Downloading symfony/polyfill-time (v1.42.0)
+  - Downloading psr/clock (1.0.0)
+  - Downloading symfony/clock (v8.1.9)
+  - Downloading carbonphp/carbon-doctrine-types (3.2.1)
+  - Downloading nesbot/carbon (3.15.1)
+  - Downloading monolog/monolog (3.13.0)
+  - Downloading league/uri-interfaces (7.10.0)
+  - Downloading league/uri (7.10.0)
+  - Downloading league/mime-type-detection (1.17.0)
+  - Downloading league/flysystem-local (3.35.3)
+  - Downloading league/flysystem (3.36.0)
+  - Downloading nette/utils (v4.1.6)
+  - Downloading nette/schema (v1.4.0)
+  - Downloading dflydev/dot-access-data (v3.0.3)
+  - Downloading league/config (v1.2.0)
+  - Downloading league/commonmark (2.10.7)
+  - Downloading laravel/serializable-closure (v2.2.0)
+  - Downloading laravel/prompts (v0.3.27)
+  - Downloading psr/http-client (1.0.3)
+  - Downloading guzzlehttp/guzzle (8.5.2)
+  - Downloading laravel/framework (v13.43.0)
+  - Downloading composer/semver (3.6.0)
+  - Downloading laravel/roster (v1.0.0)
+  - Downloading laravel/mcp (v1.2.1)
+  - Downloading laravel/boost (v2.10.4)
+  - Downloading laravel/pail (v1.3.0)
+  - Downloading laravel/agent-detector (v2.0.5)
+  - Downloading laravel/pao (v1.1.5)
+  - Downloading laravel/pint (v1.32.3)
+  - Downloading psy/psysh (v0.12.24)
+  - Downloading laravel/tinker (v3.2.0)
+  - Downloading hamcrest/hamcrest-php (v3.0.0)
+  - Downloading mockery/mockery (1.6.15)
+  - Downloading filp/whoops (2.19.3)
+  - Downloading nunomaduro/collision (v8.9.6)
+  - Downloading webmozart/assert (2.5.1)
+  - Downloading phpstan/phpdoc-parser (2.4.1)
+  - Downloading phpdocumentor/reflection-common (2.2.1)
+  - Downloading doctrine/deprecations (1.2.0)
+  - Downloading phpdocumentor/type-resolver (2.1.0)
+  - Downloading phpdocumentor/reflection-docblock (6.0.3)
+  - Downloading ta-tikoma/phpunit-architecture-test (0.8.7)
+  - Downloading pestphp/pest-plugin-arch (v5.0.0)
+  - Downloading pestphp/pest-plugin-profanity (v5.0.1)
+  - Downloading pestphp/pest-plugin-mutate (v5.0.2)
+  - Downloading pestphp/pest (v5.3.7)
+  - Downloading pestphp/pest-plugin-laravel (v5.0.1)
+  - Installing pestphp/pest-plugin (v5.0.0): Extracting archive
+  - Installing symfony/process (v8.1.10): Extracting archive
+  - Installing symfony/polyfill-mbstring (v1.43.3): Extracting archive
+  - Installing symfony/polyfill-intl-normalizer (v1.43.0): Extracting archive
+  - Installing symfony/polyfill-intl-grapheme (v1.43.3): Extracting archive
+  - Installing symfony/polyfill-ctype (v1.37.0): Extracting archive
+  - Installing symfony/string (v8.1.10): Extracting archive
+  - Installing symfony/deprecation-contracts (v3.8.1): Extracting archive
+  - Installing psr/container (2.0.2): Extracting archive
+  - Installing symfony/service-contracts (v3.8.1): Extracting archive
+  - Installing symfony/polyfill-php85 (v1.44.0): Extracting archive
+  - Installing symfony/console (v8.1.11): Extracting archive
+  - Installing sebastian/environment (9.3.3): Extracting archive
+  - Installing staabm/side-effects-detector (1.0.5): Extracting archive
+  - Installing sebastian/version (7.1.0): Extracting archive
+  - Installing sebastian/type (7.0.2): Extracting archive
+  - Installing sebastian/recursion-context (8.0.1): Extracting archive
+  - Installing sebastian/object-enumerator (8.1.0): Extracting archive
+  - Installing sebastian/object-reflector (6.1.0): Extracting archive
+  - Installing sebastian/global-state (9.0.1): Extracting archive
+  - Installing sebastian/git-state (1.1.0): Extracting archive
+  - Installing sebastian/file-filter (1.0.0): Extracting archive
+  - Installing sebastian/exporter (8.2.1): Extracting archive
+  - Installing sebastian/diff (9.0.1): Extracting archive
+  - Installing sebastian/comparator (8.4.0): Extracting archive
+  - Installing sebastian/cli-parser (5.0.1): Extracting archive
+  - Installing phpunit/php-timer (9.0.0): Extracting archive
+  - Installing phpunit/php-text-template (6.0.1): Extracting archive
+  - Installing phpunit/php-invoker (7.0.0): Extracting archive
+  - Installing phpunit/php-file-iterator (7.0.2): Extracting archive
+  - Installing nikic/php-parser (v5.9.0): Extracting archive
+  - Installing sebastian/lines-of-code (5.0.2): Extracting archive
+  - Installing sebastian/complexity (6.0.0): Extracting archive
+  - Installing phpunit/php-code-coverage (14.5.2): Extracting archive
+  - Installing phar-io/version (3.2.1): Extracting archive
+  - Installing phar-io/manifest (2.0.4): Extracting archive
+  - Installing myclabs/deep-copy (1.14.0): Extracting archive
+  - Installing phpunit/phpunit (13.4.7): Extracting archive
+  - Installing jean85/pretty-package-versions (2.1.1): Extracting archive
+  - Installing fidry/cpu-core-counter (1.4.1): Extracting archive
+  - Installing brianium/paratest (v7.29.0): Extracting archive
+  - Installing doctrine/inflector (2.1.1): Extracting archive
+  - Installing doctrine/lexer (3.0.3): Extracting archive
+  - Installing dragonmantank/cron-expression (v3.6.1): Extracting archive
+  - Installing fakerphp/faker (v1.24.1): Extracting archive
+  - Installing symfony/http-foundation (v8.1.11): Extracting archive
+  - Installing fruitcake/php-cors (v1.4.0): Extracting archive
+  - Installing guzzlehttp/promises (3.1.0): Extracting archive
+  - Installing symfony/polyfill-php82 (v1.43.0): Extracting archive
+  - Installing symfony/polyfill-php80 (v1.43.0): Extracting archive
+  - Installing psr/http-message (2.0): Extracting archive
+  - Installing psr/http-factory (1.1.0): Extracting archive
+  - Installing guzzlehttp/psr7 (3.4.0): Extracting archive
+  - Installing guzzlehttp/uri-template (v2.0.1): Extracting archive
+  - Installing symfony/yaml (v8.1.11): Extracting archive
+  - Installing voku/portable-ascii (2.1.1): Extracting archive
+  - Installing phpoption/phpoption (1.10.0): Extracting archive
+  - Installing graham-campbell/result-type (v1.2.0): Extracting archive
+  - Installing vlucas/phpdotenv (v5.8.0): Extracting archive
+  - Installing symfony/css-selector (v8.1.10): Extracting archive
+  - Installing tijsverkoyen/css-to-inline-styles (v2.4.0): Extracting archive
+  - Installing symfony/var-dumper (v8.1.10): Extracting archive
+  - Installing symfony/polyfill-uuid (v1.43.0): Extracting archive
+  - Installing symfony/uid (v8.1.9): Extracting archive
+  - Installing symfony/routing (v8.1.11): Extracting archive
+  - Installing symfony/polyfill-php86 (v1.43.0): Extracting archive
+  - Installing symfony/polyfill-php84 (v1.43.0): Extracting archive
+  - Installing symfony/polyfill-intl-idn (v1.43.0): Extracting archive
+  - Installing symfony/mime (v8.1.10): Extracting archive
+  - Installing psr/event-dispatcher (1.0.0): Extracting archive
+  - Installing symfony/event-dispatcher-contracts (v3.8.1): Extracting archive
+  - Installing symfony/event-dispatcher (v8.1.5): Extracting archive
+  - Installing psr/log (3.0.2): Extracting archive
+  - Installing egulias/email-validator (4.0.4): Extracting archive
+  - Installing symfony/mailer (v8.1.10): Extracting archive
+  - Installing symfony/error-handler (v8.1.10): Extracting archive
+  - Installing symfony/http-kernel (v8.1.11): Extracting archive
+  - Installing symfony/finder (v8.1.11): Extracting archive
+  - Installing ramsey/collection (2.1.1): Extracting archive
+  - Installing brick/math (1.0.0): Extracting archive
+  - Installing ramsey/uuid (4.10.0): Extracting archive
+  - Installing psr/simple-cache (3.0.0): Extracting archive
+  - Installing nunomaduro/termwind (v2.4.1): Extracting archive
+  - Installing symfony/translation-contracts (v3.8.1): Extracting archive
+  - Installing symfony/translation (v8.1.11): Extracting archive
+  - Installing symfony/polyfill-time (v1.42.0): Extracting archive
+  - Installing psr/clock (1.0.0): Extracting archive
+  - Installing symfony/clock (v8.1.9): Extracting archive
+  - Installing carbonphp/carbon-doctrine-types (3.2.1): Extracting archive
+  - Installing nesbot/carbon (3.15.1): Extracting archive
+  - Installing monolog/monolog (3.13.0): Extracting archive
+  - Installing league/uri-interfaces (7.10.0): Extracting archive
+  - Installing league/uri (7.10.0): Extracting archive
+  - Installing league/mime-type-detection (1.17.0): Extracting archive
+  - Installing league/flysystem-local (3.35.3): Extracting archive
+  - Installing league/flysystem (3.36.0): Extracting archive
+  - Installing nette/utils (v4.1.6): Extracting archive
+  - Installing nette/schema (v1.4.0): Extracting archive
+  - Installing dflydev/dot-access-data (v3.0.3): Extracting archive
+  - Installing league/config (v1.2.0): Extracting archive
+  - Installing league/commonmark (2.10.7): Extracting archive
+  - Installing laravel/serializable-closure (v2.2.0): Extracting archive
+  - Installing laravel/prompts (v0.3.27): Extracting archive
+  - Installing psr/http-client (1.0.3): Extracting archive
+  - Installing guzzlehttp/guzzle (8.5.2): Extracting archive
+  - Installing laravel/framework (v13.43.0): Extracting archive
+  - Installing composer/semver (3.6.0): Extracting archive
+  - Installing laravel/roster (v1.0.0): Extracting archive
+  - Installing laravel/mcp (v1.2.1): Extracting archive
+  - Installing laravel/boost (v2.10.4): Extracting archive
+  - Installing laravel/pail (v1.3.0): Extracting archive
+  - Installing laravel/agent-detector (v2.0.5): Extracting archive
+  - Installing laravel/pao (v1.1.5): Extracting archive
+  - Installing laravel/pint (v1.32.3): Extracting archive
+  - Installing psy/psysh (v0.12.24): Extracting archive
+  - Installing laravel/tinker (v3.2.0): Extracting archive
+  - Installing hamcrest/hamcrest-php (v3.0.0): Extracting archive
+  - Installing mockery/mockery (1.6.15): Extracting archive
+  - Installing filp/whoops (2.19.3): Extracting archive
+  - Installing nunomaduro/collision (v8.9.6): Extracting archive
+  - Installing webmozart/assert (2.5.1): Extracting archive
+  - Installing phpstan/phpdoc-parser (2.4.1): Extracting archive
+  - Installing phpdocumentor/reflection-common (2.2.1): Extracting archive
+  - Installing doctrine/deprecations (1.2.0): Extracting archive
+  - Installing phpdocumentor/type-resolver (2.1.0): Extracting archive
+  - Installing phpdocumentor/reflection-docblock (6.0.3): Extracting archive
+  - Installing ta-tikoma/phpunit-architecture-test (0.8.7): Extracting archive
+  - Installing pestphp/pest-plugin-arch (v5.0.0): Extracting archive
+  - Installing pestphp/pest-plugin-profanity (v5.0.1): Extracting archive
+  - Installing pestphp/pest-plugin-mutate (v5.0.2): Extracting archive
+  - Installing pestphp/pest (v5.3.7): Extracting archive
+  - Installing pestphp/pest-plugin-laravel (v5.0.1): Extracting archive
+Generating optimized autoload files
+> Illuminate\Foundation\ComposerScripts::postAutoloadDump
+> @php artisan package:discover --ansi
+
+   INFO  Discovering packages.  
+
+  laravel/boost ......................................................... DONE
+  laravel/mcp ........................................................... DONE
+  laravel/pail .......................................................... DONE
+  laravel/pao ........................................................... DONE
+  laravel/roster ........................................................ DONE
+  laravel/tinker ........................................................ DONE
+  nesbot/carbon ......................................................... DONE
+  nunomaduro/collision .................................................. DONE
+  nunomaduro/termwind ................................................... DONE
+  pestphp/pest-plugin-laravel ........................................... DONE
+
+90 packages you are using are looking for funding.
+Use the `composer fund` command to find out more!
+##[group]Run vendor/bin/pest --version
+vendor/bin/pest --version
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+
+  Pest Testing Framework 5.3.7.  
+
+##[group]Run cp .env.example .env && php artisan key:generate
+cp .env.example .env && php artisan key:generate
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+
+   INFO  Application key set successfully.  
+
+##[group]Run php artisan test
+php artisan test
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+
+   PASS  Tests\Unit\ProductTest
+  ✓ le prix (colonne price du CRM, en euros) est affiché au format fran… 0.01s  
+  ✓ le prix (colonne price du CRM, en euros) est affiché au format français with dataset "milliers"
+  ✓ le prix (colonne price du CRM, en euros) est affiché au format français with dataset "centimes"
+  ✓ la disponibilité dépend du stock with dataset "rupture"
+  ✓ la disponibilité dépend du stock with dataset "stock faible"
+  ✓ la disponibilité dépend du stock with dataset "disponible"
+  ✓ l’illustration est choisie d’après le nom du produit with ('InfoTools CRM Pro', 'crm')
+  ✓ l’illustration est choisie d’après le nom du produit with ('NAS 4 baies', 'serveur')
+  ✓ l’illustration est choisie d’après le nom du produit with ('InfoTools Facturation', 'facturation')
+  ✓ l’illustration est choisie d’après le nom du produit with ('Pack Infrastructure', 'serveur')
+  ✓ l’illustration est choisie d’après le nom du produit with ('Produit inconnu', 'generique')
+
+   PASS  Tests\Feature\AppointmentRequestTest
+  ✓ la page d’accueil affiche uniquement les produits phares, avec leur… 0.16s  
+  ✓ une demande valide est enregistrée dans appointment_requests et jou… 0.03s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "télé… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "télé… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "mess… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "mess… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "date… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "inje… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "robo… 0.01s  
+  ✓ le statut et le commercial ne peuvent pas être imposés par le visit… 0.01s  
+  ✓ le script injecté est échappé à l’affichage                          0.01s  
+  ✓ le dépôt de demandes est limité à 5 par minute                       0.02s  
+
+   PASS  Tests\Feature\AuditLogTest
+  ✓ l’affectation par le responsable est tracée en UPDATE avec l’avant…  0.09s  
+  ✓ une sauvegarde sans changement n’ajoute aucune ligne                 0.01s  
+  ✓ un simple touch (seul updated_at change) n’ajoute aucune ligne       0.01s  
+  ✓ la suppression est tracée en DELETE avec l’état avant                0.01s  
+
+   PASS  Tests\Feature\JeuEssaiTest
+  ✓ le jeu d’essai reprend les comptes du CRM : un responsable et plusi… 0.03s  
+  ✓ le catalogue reprend les références et les prix du CRM               0.02s  
+  ✓ la page d’accueil affiche les quatre produits phares dans l’ordre c… 0.03s  
+  ✓ chaque commercial a ses propres demandes                             0.03s  
+  ✓ le journal d’audit contient des INSERT, UPDATE et DELETE             0.02s  
+  ✓ les deux requêtes d’analyse renvoient des résultats sur le jeu d’es… 0.02s  
+  ✓ les rôles et le commercial affecté sont accessibles depuis les modè… 0.03s  
+  ✓ relancer le jeu d’essai ne modifie ni le catalogue ni les comptes e… 0.04s  
+
+   PASS  Tests\Feature\SitePagesTest
+  ✓ la fiche produit s’affiche                                           0.01s  
+  ✓ un produit inconnu renvoie une erreur 404                            0.01s  
+  ✓ les mentions légales sont accessibles                                0.01s  
+  ✓ la page d’accueil présente InfoTools                                 0.01s  
+  ✓ un e-mail de confirmation est envoyé au prospect                     0.01s  
+  ✓ la date souhaitée est écrite en français dans l’e-mail               0.01s  
+  ✓ une vraie photo du produit est utilisée en priorité                  0.01s  
+
+  Tests:    45 passed (116 assertions)
+  Duration: 0.81s
+
+##[group]Run env $MYSQL_ENV php artisan test
+env $MYSQL_ENV php artisan test
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+
+   PASS  Tests\Unit\ProductTest
+  ✓ le prix (colonne price du CRM, en euros) est affiché au format fran… 0.01s  
+  ✓ le prix (colonne price du CRM, en euros) est affiché au format français with dataset "milliers"
+  ✓ le prix (colonne price du CRM, en euros) est affiché au format français with dataset "centimes"
+  ✓ la disponibilité dépend du stock with dataset "rupture"
+  ✓ la disponibilité dépend du stock with dataset "stock faible"
+  ✓ la disponibilité dépend du stock with dataset "disponible"
+  ✓ l’illustration est choisie d’après le nom du produit with ('InfoTools CRM Pro', 'crm')
+  ✓ l’illustration est choisie d’après le nom du produit with ('NAS 4 baies', 'serveur')
+  ✓ l’illustration est choisie d’après le nom du produit with ('InfoTools Facturation', 'facturation')
+  ✓ l’illustration est choisie d’après le nom du produit with ('Pack Infrastructure', 'serveur')
+  ✓ l’illustration est choisie d’après le nom du produit with ('Produit inconnu', 'generique')
+
+   PASS  Tests\Feature\AppointmentRequestTest
+  ✓ la page d’accueil affiche uniquement les produits phares, avec leur… 0.46s  
+  ✓ une demande valide est enregistrée dans appointment_requests et jou… 0.03s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "télé… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "télé… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "mess… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "mess… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "date… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "inje… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "robo… 0.01s  
+  ✓ le statut et le commercial ne peuvent pas être imposés par le visit… 0.01s  
+  ✓ le script injecté est échappé à l’affichage                          0.01s  
+  ✓ le dépôt de demandes est limité à 5 par minute                       0.05s  
+
+   PASS  Tests\Feature\AuditLogTest
+  ✓ l’affectation par le responsable est tracée en UPDATE avec l’avant…  0.05s  
+  ✓ une sauvegarde sans changement n’ajoute aucune ligne                 0.01s  
+  ✓ un simple touch (seul updated_at change) n’ajoute aucune ligne       0.02s  
+  ✓ la suppression est tracée en DELETE avec l’état avant                0.01s  
+
+   PASS  Tests\Feature\JeuEssaiTest
+  ✓ le jeu d’essai reprend les comptes du CRM : un responsable et plusi… 0.05s  
+  ✓ le catalogue reprend les références et les prix du CRM               0.05s  
+  ✓ la page d’accueil affiche les quatre produits phares dans l’ordre c… 0.05s  
+  ✓ chaque commercial a ses propres demandes                             0.05s  
+  ✓ le journal d’audit contient des INSERT, UPDATE et DELETE             0.05s  
+  ✓ les deux requêtes d’analyse renvoient des résultats sur le jeu d’es… 0.05s  
+  ✓ les rôles et le commercial affecté sont accessibles depuis les modè… 0.06s  
+  ✓ relancer le jeu d’essai ne modifie ni le catalogue ni les comptes e… 0.07s  
+
+   PASS  Tests\Feature\SitePagesTest
+  ✓ la fiche produit s’affiche                                           0.02s  
+  ✓ un produit inconnu renvoie une erreur 404                            0.01s  
+  ✓ les mentions légales sont accessibles                                0.01s  
+  ✓ la page d’accueil présente InfoTools                                 0.01s  
+  ✓ un e-mail de confirmation est envoyé au prospect                     0.01s  
+  ✓ la date souhaitée est écrite en français dans l’e-mail               0.01s  
+  ✓ une vraie photo du produit est utilisée en priorité                  0.01s  
+
+  Tests:    45 passed (116 assertions)
+  Duration: 1.33s
+
+##[group]Run env $MYSQL_ENV php artisan migrate:fresh --seed --force
+env $MYSQL_ENV php artisan migrate:fresh --seed --force
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+
+  Dropping all tables ........................................... 42.47ms DONE
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 7.76ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000000_create_users_table .......................... 25.55ms DONE
+  0001_01_01_000001_create_cache_table .......................... 15.39ms DONE
+  0001_01_01_000002_create_jobs_table ........................... 26.38ms DONE
+  2026_10_14_000001_add_username_to_users_table ................. 19.36ms DONE
+  2026_10_14_000002_create_crm_tables .......................... 127.63ms DONE
+  2026_12_09_000001_create_appointment_requests_table ........... 33.04ms DONE
+
+
+   INFO  Seeding database.  
+
+  Database\Seeders\ProductSeeder ..................................... RUNNING  
+  Database\Seeders\ProductSeeder .................................. 16 ms DONE  
+
+  Database\Seeders\AppointmentRequestSeeder .......................... RUNNING  
+  Database\Seeders\AppointmentRequestSeeder ....................... 45 ms DONE  
+
+##[group]Run actions/checkout@v4
+with:
+  repository: mohamed-ali-akir/infotools
+  path: crm
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+Syncing repository: mohamed-ali-akir/infotools
+##[group]Getting Git version info
+Working directory is '/home/runner/work/InfotoolsSite/InfotoolsSite/crm'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/bb8c3650-fede-4de5-94e4-d0a5797a35e5' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/InfotoolsSite/InfotoolsSite/crm
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/InfotoolsSite/InfotoolsSite/crm
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/InfotoolsSite/InfotoolsSite/crm/.git/
+[command]/usr/bin/git remote add origin https://github.com/mohamed-ali-akir/infotools
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Determining the default branch
+Retrieving the default branch name
+Default branch 'main'
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+From https://github.com/mohamed-ali-akir/infotools
+ * [new branch]      main       -> origin/main
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Switched to a new branch 'main'
+branch 'main' set up to track 'origin/main'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+45e9adb4e6a0509dcb2fb9d1f58d49b5b66838e3
+##[group]Run mysql -h 127.0.0.1 -uroot -pci-root-password -e "CREATE DATABASE infotools_crm CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL ON infotools_crm.* TO 'infotools'@'%';"
+mysql -h 127.0.0.1 -uroot -pci-root-password -e "CREATE DATABASE infotools_crm CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL ON infotools_crm.* TO 'infotools'@'%';"
+mysql -h 127.0.0.1 -uroot -pci-root-password infotools_crm < crm/database/sql/schema-mysql.sql
+mysql -h 127.0.0.1 -uroot -pci-root-password infotools_crm < crm/database/sql/jeu-essai-mysql.sql
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+##[group]Run env $CRM_ENV php artisan migrate --force | tee /tmp/migrate.log
+env $CRM_ENV php artisan migrate --force | tee /tmp/migrate.log
+test "$(grep -c DONE /tmp/migrate.log)" -eq 1
+grep -q create_appointment_requests_table /tmp/migrate.log
+env $CRM_ENV php artisan db:seed --class=AppointmentRequestSeeder --force
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+
+   INFO  Running migrations.  
+
+  2026_12_09_000001_create_appointment_requests_table .......... 112.80ms DONE
+
+
+   INFO  Seeding database.  
+
+  Database\Seeders\AppointmentRequestSeeder .......................... RUNNING  
+  Database\Seeders\AppointmentRequestSeeder ....................... 63 ms DONE  
+
+##[group]Run env $CRM_ENV php artisan serve --port=8000 > /tmp/serve.log 2>&1 &
+env $CRM_ENV php artisan serve --port=8000 > /tmp/serve.log 2>&1 &
+sleep 3
+curl -sf http://127.0.0.1:8000/ > /tmp/accueil.html
+grep -oE '[0-9 ]+,[0-9]{2} €' /tmp/accueil.html
+grep -q '390,00 €' /tmp/accueil.html
+! grep -q '>0,00 €' /tmp/accueil.html
+curl -sf http://127.0.0.1:8000/produits/IT-CRM-PRO | grep -q '390,00 €'
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+390,00 €
+240,00 €
+290,00 €
+90,00 €
+##[group]Run sed -n '/Version MySQL/,/Version SQLite/p' docs/requetes-analyse-audit.sql > /tmp/requetes.sql
+sed -n '/Version MySQL/,/Version SQLite/p' docs/requetes-analyse-audit.sql > /tmp/requetes.sql
+mysql -h 127.0.0.1 -uinfotools -pci-password --default-character-set=utf8mb4 -t infotools_crm < /tmp/requetes.sql | head -30
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+mysql: [Warning] Using a password on the command line interface can be insecure.
++----------------------+--------+---------+------------------+
+| table_name           | row_id | semaine | nb_modifications |
++----------------------+--------+---------+------------------+
+| appointment_requests |      1 |  202650 |                4 |
+| appointments         |      6 |  202649 |                3 |
++----------------------+--------+---------+------------------+
++----+--------------+-------------+-----------------+
+| id | name         | role        | nb_suppressions |
++----+--------------+-------------+-----------------+
+|  3 | Bob Durand   | commercial  |               2 |
+|  1 | Claire Leroy | responsable |               1 |
+|  4 | David Moreau | commercial  |               1 |
++----+--------------+-------------+-----------------+
++-----+---------+----------------------+--------+---------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------+---------------------+
+| id  | user_id | table_name           | row_id | action        | changed                                                                                                                                                                                                                                                                                                                                                                                                         | ip        | created_at          |
++-----+---------+----------------------+--------+---------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------+---------------------+
+|   1 |    NULL | products             |      1 | INSERT        | {"after": {"id": 1, "sku": "IT-CRM-PRO", "name": "InfoTools CRM Pro", "price": 390, "stock": 500, "description": "Licence annuelle du CRM, par utilisateur"}}                                                                                                                                                                                                                                                   | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   2 |    NULL | products             |      2 | INSERT        | {"after": {"id": 2, "sku": "IT-FACT", "name": "InfoTools Facturation", "price": 240, "stock": 500, "description": "Module de facturation et devis, licence annuelle"}}                                                                                                                                                                                                                                          | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   3 |    NULL | products             |      3 | INSERT        | {"after": {"id": 3, "sku": "IT-STOCK", "name": "InfoTools Stock", "price": 290, "stock": 500, "description": "Gestion des stocks multi-entrepôts, licence annuelle"}}                                                                                                                                                                                                                                           | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   4 |    NULL | products             |      4 | INSERT        | {"after": {"id": 4, "sku": "IT-MOBILE", "name": "InfoTools Mobile", "price": 90, "stock": 1000, "description": "Application mobile commerciaux, par appareil"}}                                                                                                                                                                                                                                                 | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   5 |    NULL | products             |      5 | INSERT        | {"after": {"id": 5, "sku": "SRV-TOUR-1", "name": "Serveur tour PME", "price": 2150, "stock": 12, "description": "Serveur 8 cœurs, 32 Go RAM, 2 × 1 To RAID 1"}}                                                                                                                                                                                                                                                 | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   6 |    NULL | products             |      6 | INSERT        | {"after": {"id": 6, "sku": "NAS-4B", "name": "NAS 4 baies", "price": 980, "stock": 20, "description": "Stockage réseau pour sauvegardes, 4 × 4 To"}}                                                                                                                                                                                                                                                            | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   7 |    NULL | products             |      7 | INSERT        | {"after": {"id": 7, "sku": "SW-24P", "name": "Switch 24 ports PoE", "price": 420, "stock": 35, "description": "Switch administrable gigabit, 24 ports PoE+"}}                                                                                                                                                                                                                                                   | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   8 |    NULL | products             |      8 | INSERT        | {"after": {"id": 8, "sku": "PREST-INST", "name": "Installation sur site", "price": 650, "stock": 100, "description": "Journée d'installation et de paramétrage par un technicien"}}                                                                                                                                                                                                                             | 127.0.0.1 | 2026-12-03 20:53:18 |
+|   9 |    NULL | clients              |      1 | INSERT        | {"after": {"id": 1, "name": "Rémy Delahaye", "email": "rene07@example.net", "phone": "0639981234", "status": "prospect", "address": "chemin de Martin", "company": "Pons", "user_id": 2}}                                                                                                                                                                                                                       | 127.0.0.1 | 2026-12-03 20:53:19 |
+|  10 |    NULL | clients              |      2 | INSERT        | {"after": {"id": 2, "name": "Michelle Roche", "email": "thierry.colin@example.net", "phone": "0639981234", "status": "prospect", "address": "53, chemin Carpentier", "company": "Olivier", "user_id": 2}}                                                                                                                                                                                                       | 127.0.0.1 | 2026-12-03 20:53:19 |
+|  11 |    NULL | appointments         |      1 | INSERT        | {"after": {"id": 1, "notes": null, "subject": "Découverte des besoins", "user_id": 2, "client_id": 1, "starts_at": "2026-12-06 10:00:00"}}                                                                                                                                                                                                                                                                      | 127.0.0.1 | 2026-12-03 20:53:19 |
+|  12 |    NULL | appointments         |      2 | INSERT        | {"after": {"id": 2, "notes": null, "subject": "Découverte des besoins", "user_id": 2, "client_id": 2, "starts_at": "2026-12-24 10:00:00"}}                                                                                                                                                                                                                                                                      | 127.0.0.1 | 2026-12-03 20:53:19 |
+|  13 |    NULL | clients              |      3 | INSERT        | {"after": {"id": 3, "name": "Marie Marechal", "email": "sylvie31@example.com", "phone": "0639981234", "status": "client", "address": "91, impasse de Bonnin", "company": "Imbert", "user_id": 2}}                                                                                                                                                                                                               | 127.0.0.1 | 2026-12-03 20:53:19 |
+|  14 |    NULL | clients              |      4 | INSERT        | {"after": {"id": 4, "name": "Dominique Teixeira", "email": "dumas.isabelle@example.net", "phone": "0639981234", "status": "client", "address": "13, rue Élisabeth Munoz", "company": "Fernandez", "user_id": 2}}                                                                                                                                                                                                | 127.0.0.1 | 2026-12-03 20:53:19 |
+##[group]Run php artisan test --coverage --min=60
+php artisan test --coverage --min=60
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+
+   PASS  Tests\Unit\ProductTest
+  ✓ le prix (colonne price du CRM, en euros) est affiché au format fran… 0.01s  
+  ✓ le prix (colonne price du CRM, en euros) est affiché au format français with dataset "milliers"
+  ✓ le prix (colonne price du CRM, en euros) est affiché au format français with dataset "centimes"
+  ✓ la disponibilité dépend du stock with dataset "rupture"
+  ✓ la disponibilité dépend du stock with dataset "stock faible"
+  ✓ la disponibilité dépend du stock with dataset "disponible"
+  ✓ l’illustration est choisie d’après le nom du produit with ('InfoTools CRM Pro', 'crm')
+  ✓ l’illustration est choisie d’après le nom du produit with ('NAS 4 baies', 'serveur')
+  ✓ l’illustration est choisie d’après le nom du produit with ('InfoTools Facturation', 'facturation')
+  ✓ l’illustration est choisie d’après le nom du produit with ('Pack Infrastructure', 'serveur')
+  ✓ l’illustration est choisie d’après le nom du produit with ('Produit inconnu', 'generique')
+
+   PASS  Tests\Feature\AppointmentRequestTest
+  ✓ la page d’accueil affiche uniquement les produits phares, avec leur… 0.12s  
+  ✓ une demande valide est enregistrée dans appointment_requests et jou… 0.03s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "e-ma… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "télé… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "télé… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "mess… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "mess… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "date… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "inje… 0.01s  
+  ✓ les saisies invalides sont refusées côté serveur with dataset "robo… 0.01s  
+  ✓ le statut et le commercial ne peuvent pas être imposés par le visit… 0.01s  
+  ✓ le script injecté est échappé à l’affichage                          0.01s  
+  ✓ le dépôt de demandes est limité à 5 par minute                       0.03s  
+
+   PASS  Tests\Feature\AuditLogTest
+  ✓ l’affectation par le responsable est tracée en UPDATE avec l’avant…  0.04s  
+  ✓ une sauvegarde sans changement n’ajoute aucune ligne                 0.01s  
+  ✓ un simple touch (seul updated_at change) n’ajoute aucune ligne       0.01s  
+  ✓ la suppression est tracée en DELETE avec l’état avant                0.01s  
+
+   PASS  Tests\Feature\JeuEssaiTest
+  ✓ le jeu d’essai reprend les comptes du CRM : un responsable et plusi… 0.04s  
+  ✓ le catalogue reprend les références et les prix du CRM               0.03s  
+  ✓ la page d’accueil affiche les quatre produits phares dans l’ordre c… 0.04s  
+  ✓ chaque commercial a ses propres demandes                             0.03s  
+  ✓ le journal d’audit contient des INSERT, UPDATE et DELETE             0.03s  
+  ✓ les deux requêtes d’analyse renvoient des résultats sur le jeu d’es… 0.03s  
+  ✓ les rôles et le commercial affecté sont accessibles depuis les modè… 0.03s  
+  ✓ relancer le jeu d’essai ne modifie ni le catalogue ni les comptes e… 0.05s  
+
+   PASS  Tests\Feature\SitePagesTest
+  ✓ la fiche produit s’affiche                                           0.02s  
+  ✓ un produit inconnu renvoie une erreur 404                            0.01s  
+  ✓ les mentions légales sont accessibles                                0.01s  
+  ✓ la page d’accueil présente InfoTools                                 0.01s  
+  ✓ un e-mail de confirmation est envoyé au prospect                     0.02s  
+  ✓ la date souhaitée est écrite en français dans l’e-mail               0.01s  
+  ✓ une vraie photo du produit est utilisée en priorité                  0.01s  
+
+  Tests:    45 passed (116 assertions)
+  Duration: 0.85s
+
+  Http/Controllers/AppointmentRequestController ....................... 100.0%  
+  Http/Controllers/Controller ......................................... 100.0%  
+  Http/Controllers/HomeController ..................................... 100.0%  
+  Http/Controllers/ProductController .................................. 100.0%  
+  Http/Requests/StoreAppointmentRequest ............................... 100.0%  
+  Mail/AppointmentReceived ............................................ 100.0%  
+  Models/AppointmentRequest ........................................... 100.0%  
+  Models/AuditLog ..................................................... 100.0%  
+  Models/Product ...................................................... 100.0%  
+  Models/User ......................................................... 100.0%  
+  Observers/AppointmentRequestObserver ................................ 100.0%  
+  Providers/AppServiceProvider ........................................ 100.0%  
+  ────────────────────────────────────────────────────────────────────────────  
+                                                                Total: 100.0 %  
+##[group]Run npm ci && npm run build
+npm ci && npm run build
+shell: /usr/bin/bash -e {0}
+env:
+  MYSQL_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_test DB_USERNAME=infotools DB_PASSWORD=ci-password
+  CRM_ENV: DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=infotools_crm DB_USERNAME=infotools DB_PASSWORD=ci-password
+  COMPOSER_PROCESS_TIMEOUT: 0
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+##[endgroup]
+
+added 109 packages, and audited 116 packages in 2s
+
+44 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> build
+> vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 3 modules transformed.
+rendering chunks...
+computing gzip size...
+public/build/manifest.json                                                3.73 kB │ gzip: 0.49 kB
+public/build/assets/instrument-sans-latin-400-normal-DRC__1Mx.woff2      16.86 kB
+public/build/assets/instrument-sans-latin-500-normal-Dk9ku72i.woff2      17.23 kB
+public/build/assets/instrument-sans-latin-600-normal-B7fBEWYG.woff2      17.40 kB
+public/build/assets/instrument-sans-latin-400-normal-D1W7dsQl.woff       21.24 kB
+public/build/assets/instrument-sans-latin-500-normal-Z6ESRlEs.woff       21.65 kB
+public/build/assets/instrument-sans-latin-600-normal-B9e8oLYv.woff       21.67 kB
+public/build/assets/bricolage-grotesque-latin-700-normal-gtcctNPv.woff2  22.38 kB
+public/build/assets/bricolage-grotesque-latin-500-normal-DEDBoLFO.woff2  22.47 kB
+public/build/assets/bricolage-grotesque-latin-700-normal-DvJDmrLu.woff   27.04 kB
+public/build/assets/bricolage-grotesque-latin-500-normal-CV-uA8Lw.woff   27.28 kB
+public/build/assets/app-CuIfGleT.css                                     28.16 kB │ gzip: 6.26 kB
+public/build/assets/app-B2lUwBLo.js                                       1.19 kB │ gzip: 0.69 kB
+
+✓ built in 124ms
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/61752f4f-cef5-48d4-8c7f-b42c62ba0418' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/InfotoolsSite/InfotoolsSite/crm
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/00c1b620-0bd6-45fc-936e-aa7a8775bb26' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/InfotoolsSite/InfotoolsSite
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Print service container logs: 712afba89de44dac883d1ac125a43870_mysql84_da5595
+##[command]/usr/bin/docker logs --details 37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd
+ 2026-12-09 13:04:31+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.4.13.1-1.el9 started.
+ 2026-12-09 13:04:31+00:00 [Note] [Entrypoint]: Switching to dedicated user 'mysql'
+ 2026-12-09 13:04:31+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.4.13.1-1.el9 started.
+ 2026-12-09 13:04:31+00:00 [Note] [Entrypoint]: Initializing database files
+ 2026-12-09 13:04:34+00:00 [Note] [Entrypoint]: Database files initialized
+ 2026-12-09 13:04:34+00:00 [Note] [Entrypoint]: Starting temporary server
+ 2026-12-09T13:04:31.480868Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+ 2026-12-09T13:04:31.481891Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.4.13) initializing of server in progress as process 81
+ 2026-12-09T13:04:31.481892Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+ 2026-12-09T13:04:31.485751Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+ 2026-12-09T13:04:32.045333Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+ 2026-12-09T13:04:32.561593Z 6 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+ 2026-12-09T13:04:34.082021Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+ 2026-12-09T13:04:34.118156Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+ 2026-12-09T13:04:34.321418Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.13) starting as process 122
+ 2026-12-09T13:04:34.321422Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+ 2026-12-09T13:04:34.339080Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+ 2026-12-09T13:04:34.566017Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+ 2026-12-09T13:04:34.751855Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+ 2026-12-09T13:04:34.751881Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+ 2026-12-09T13:04:34.753143Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+ 2026-12-09T13:04:34.766585Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Socket: /var/run/mysqld/mysqlx.sock
+ 2026-12-09T13:04:34.766664Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '/var/run/mysqld/mysqld.sock'  port: 0  MySQL Community Server - GPL.
+ 2026-12-09T13:04:35.537936Z 13 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 8.4.13).
+ 2026-12-09T13:04:36.315762Z 0 [System] [MY-010910] [Server] /usr/sbin/mysqld: Shutdown complete (mysqld 8.4.13)  MySQL Community Server - GPL.
+ 2026-12-09T13:04:36.315786Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+ 2026-12-09T13:04:36.554346Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+ 2026-12-09T13:04:36.750023Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.13) starting as process 1
+ 2026-12-09T13:04:36.750026Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+ 2026-12-09T13:04:36.753878Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+ 2026-12-09T13:04:37.015175Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+ 2026-12-09T13:04:37.184724Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+ 2026-12-09T13:04:37.184755Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+ 2026-12-09T13:04:37.186094Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+ 2026-12-09T13:04:37.202620Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+ 2026-12-09T13:04:37.202692Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+ 2026-12-09 13:04:34+00:00 [Note] [Entrypoint]: Temporary server started.
+ '/var/lib/mysql/mysql.sock' -> '/var/run/mysqld/mysqld.sock'
+ 2026-12-09 13:04:35+00:00 [Note] [Entrypoint]: Creating database infotools_test
+ 2026-12-09 13:04:35+00:00 [Note] [Entrypoint]: Creating user infotools
+ 2026-12-09 13:04:35+00:00 [Note] [Entrypoint]: Giving user infotools access to schema infotools_test
+ 
+ 2026-12-09 13:04:35+00:00 [Note] [Entrypoint]: Stopping temporary server
+ 2026-12-09 13:04:36+00:00 [Note] [Entrypoint]: Temporary server stopped
+ 
+ 2026-12-09 13:04:36+00:00 [Note] [Entrypoint]: MySQL init process done. Ready for start up.
+ 
+Stop and remove container: 712afba89de44dac883d1ac125a43870_mysql84_da5595
+##[command]/usr/bin/docker rm --force 37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd
+37feb400b5902268506369ac318fe5d6e3440bfae3eb974887f385e78229ebcd
+Remove container network: github_network_06184908050e41cf8ba361f897c65511
+##[command]/usr/bin/docker network rm github_network_06184908050e41cf8ba361f897c65511
+github_network_06184908050e41cf8ba361f897c65511
+Cleaning up orphan processes
+Terminate orphan process: pid (4011) (php)
+Terminate orphan process: pid (4015) (php8.4)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

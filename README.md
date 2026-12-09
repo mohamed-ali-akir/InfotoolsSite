@@ -85,7 +85,11 @@ Quand le serveur MySQL existe, remplacer le bloc `DB_*` du `.env` par celui indi
 php artisan serve
 ```
 
-Puis ouvrir http://localhost:8000. Le CSS et le JS sont déjà compilés dans `public/build` : Node.js n’est pas nécessaire pour faire tourner le site. Après une modification de `resources/css` ou `resources/js` :
+Puis ouvrir http://localhost:8000.
+
+**Avec Laravel Herd (Windows)** : placer le dossier dans `C:\Users\<vous>\Herd\site-vitrine` et choisir PHP 8.4 dans Herd. Le site est servi directement sur http://site-vitrine.test, sans `php artisan serve` (mettre `APP_URL=http://site-vitrine.test` dans le `.env`). Ce cas est testé à chaque push sur un poste Windows de GitHub Actions.
+
+Le CSS et le JS sont déjà compilés dans `public/build` : Node.js n’est pas nécessaire pour faire tourner le site. Après une modification de `resources/css` ou `resources/js` :
 
 ```bash
 npm ci

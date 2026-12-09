@@ -141,3 +141,50 @@ jobs:
 
       - name: Build CSS / JS
         run: npm ci && npm run build
+
+  # Poste Windows en PHP 8.4, comme Laravel Herd : base SQLite propre au site,
+  # chemin écrit « C:/... » dans le .env, tests puis site servi et consulté.
+  windows:
+    name: Windows – PHP 8.4 et SQLite (comme Herd)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, fileinfo, pdo_sqlite, sqlite3
+          coverage: none
+
+      - name: Dépendances Composer (composer.lock)
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Tests
+        run: php artisan test
+
+      - name: Préparer .env et base SQLite (chemin Windows absolu)
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php -r "touch('database/database.sqlite');"
+          echo "DB_DATABASE=\"$(cygpath -m "$PWD/database/database.sqlite")\"" >> .env
+          grep '^DB_' .env
+          php artisan migrate:fresh --seed --force
+          php artisan migrate:status
+          ! php artisan migrate:status | grep -q Pending
+
+      - name: Site servi et consulté (accueil, fiche produit, mentions légales)
+        run: |
+          php artisan serve --port=8000 > serve.log 2>&1 &
+          sleep 5
+          curl -sf http://127.0.0.1:8000/ > accueil.html
+          grep -oE '[0-9 ]+,[0-9]{2} €' accueil.html
+          grep -q '390,00 €' accueil.html
+          ! grep -q '>0,00 €' accueil.html
+          curl -sf http://127.0.0.1:8000/produits/IT-CRM-PRO | grep -q '390,00 €'
+          curl -sf http://127.0.0.1:8000/mentions-legales > /dev/null

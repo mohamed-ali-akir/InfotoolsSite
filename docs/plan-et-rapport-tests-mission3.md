@@ -29,7 +29,7 @@ Run : https://github.com/mohamed-ali-akir/InfotoolsSite/actions/runs/48308250297
 |---|---|---|
 | Tests – SQLite en mémoire (`phpunit.xml`) | 45/45 | [exports/resultats-tests.txt](exports/resultats-tests.txt) |
 | Tests – MySQL 8.4 | 45/45 | [exports/resultats-tests-mysql.txt](exports/resultats-tests-mysql.txt) |
-| Migrations et jeu d’essai sur MySQL 8.4 | réussi | [exports/ci-github-actions-php84.log](exports/ci-github-actions-php84.log) |
+| Migrations et jeu d’essai sur MySQL 8.4 | réussi | [exports/ci-github-actions-php84.txt](exports/ci-github-actions-php84.txt) |
 | Base commune SQLite (situation actuelle) : le vrai CRM crée sa base (`migrate:fresh --seed`), le site s’y branche par `DB_DATABASE` et lance `php artisan migrate` | seule `appointment_requests` est créée ; prix 390/240/290/90 € affichés ; requêtes d’analyse OK ; le CRM n’a rien à migrer (run [48310574466](https://github.com/mohamed-ali-akir/InfotoolsSite/actions/runs/48310574466)) | [exports/integration-base-commune-sqlite-ci.txt](exports/integration-base-commune-sqlite-ci.txt) |
 | Base commune MySQL 8.4 (quand le serveur SISR existera) : schéma et jeu d’essai du dépôt CRM importés, puis `php artisan migrate` | seule la migration `appointment_requests` s’exécute | [exports/integration-base-commune-ci.txt](exports/integration-base-commune-ci.txt) |
 | Base commune : page d’accueil servie par `php artisan serve` | prix « 390,00 € » affichés, aucun « 0,00 € » | idem, capture [captures/10-integration-base-commune.png](captures/10-integration-base-commune.png) |
