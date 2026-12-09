@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+
+/* Polices hébergées avec le site (aucune requête vers un service externe). */
+@import '@fontsource/instrument-sans/latin-400.css';
+@import '@fontsource/instrument-sans/latin-500.css';
+@import '@fontsource/instrument-sans/latin-600.css';
+@import '@fontsource/bricolage-grotesque/latin-500.css';
+@import '@fontsource/bricolage-grotesque/latin-700.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* Charte InfoTools : bleu « technologie » sur fond clair. */
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-ink: #14213d;
+    --color-paper: #f5f7fb;
+    --color-brand: #1d4ed8;
+    --color-brand-soft: #dbe6fd;
+    --color-ok: #15803d;
+    --color-warn: #f5c451;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* Les barres du graphique d’accueil montent une seule fois, à l’arrivée sur la page. */
+.chart-bar {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    transform: scaleY(0);
+    animation: grow-bar 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(var(--i) * 90ms);
+}
+
+@keyframes grow-bar {
+    to {
+        transform: scaleY(1);
+    }
+}
+
+/* Champ refusé par la vérification JavaScript (resources/js/app.js). */
+.field-invalid {
+    border-color: #b91c1c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .chart-bar {
+        animation: none;
+        transform: none;
+    }
+}
+
+/* Thème sombre : on inverse les couleurs de base selon le réglage du système. */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --color-ink: #e8edf7;
+        --color-paper: #0f172a;
+        --color-brand-soft: #1e2b4d;
+        --color-brand: #7aa2ff;
+    }
+}

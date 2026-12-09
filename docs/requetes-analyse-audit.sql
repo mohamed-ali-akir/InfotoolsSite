@@ -1,0 +1,61 @@
+-- =====================================================================
+-- Requêtes d'analyse du journal d'audit (table audit_logs)
+-- Champs : user_id, table_name, row_id, action (INSERT/UPDATE/DELETE),
+--          changed (JSON avant/après), created_at (horodatage)
+-- Le jeu d'essai (php artisan migrate:fresh --seed) produit un résultat
+-- pour chacune des deux requêtes. Résultats obtenus : docs/exports/
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- Version MySQL / MariaDB (base de production partagée avec le CRM)
+-- ---------------------------------------------------------------------
+
+-- Requête 1 : rendez-vous modifiés plus de 2 fois dans la même semaine
+SELECT a.row_id                    AS appointment_id,
+       ap.prospect_name            AS prospect,
+       YEARWEEK(a.created_at, 1)   AS semaine,
+       COUNT(*)                    AS nb_modifications
+FROM audit_logs a
+LEFT JOIN appointments ap ON ap.id = a.row_id
+WHERE a.table_name = 'appointments' AND a.action = 'UPDATE'
+GROUP BY a.row_id, ap.prospect_name, YEARWEEK(a.created_at, 1)
+HAVING COUNT(*) > 2
+ORDER BY nb_modifications DESC;
+
+-- Requête 2 : suppressions par utilisateur
+SELECT u.id, u.name, u.role, COUNT(*) AS nb_suppressions
+FROM audit_logs a
+JOIN users u ON u.id = a.user_id
+WHERE a.action = 'DELETE'
+GROUP BY u.id, u.name, u.role
+ORDER BY nb_suppressions DESC, u.name;
+
+-- Export complet du journal (pour le dossier)
+SELECT id, user_id, table_name, row_id, action, changed, created_at
+FROM audit_logs
+ORDER BY id;
+
+-- ---------------------------------------------------------------------
+-- Version SQLite (essai local, DB_CONNECTION=sqlite)
+-- YEARWEEK n'existe pas en SQLite : on utilise strftime('%Y-%W').
+-- ---------------------------------------------------------------------
+
+-- Requête 1 (SQLite)
+SELECT a.row_id                         AS appointment_id,
+       ap.prospect_name                 AS prospect,
+       strftime('%Y-%W', a.created_at)  AS semaine,
+       COUNT(*)                         AS nb_modifications
+FROM audit_logs a
+LEFT JOIN appointments ap ON ap.id = a.row_id
+WHERE a.table_name = 'appointments' AND a.action = 'UPDATE'
+GROUP BY a.row_id, ap.prospect_name, strftime('%Y-%W', a.created_at)
+HAVING COUNT(*) > 2
+ORDER BY nb_modifications DESC;
+
+-- Requête 2 (SQLite) : identique à la version MySQL
+SELECT u.id, u.name, u.role, COUNT(*) AS nb_suppressions
+FROM audit_logs a
+JOIN users u ON u.id = a.user_id
+WHERE a.action = 'DELETE'
+GROUP BY u.id, u.name, u.role
+ORDER BY nb_suppressions DESC, u.name;
