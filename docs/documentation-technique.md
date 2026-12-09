@@ -30,6 +30,20 @@ Hébergement prévu : serveur web de la DMZ (partie SISR) ; la base est sur le s
 | Vues | `resources/views/` | Gabarit commun `components/layouts/site.blade.php`, accueil, fiche produit, mentions légales, e-mail |
 | Front | `resources/css/app.css`, `resources/js/app.js` | Charte graphique Tailwind ; aide à la saisie du formulaire |
 
+### Charte graphique
+
+Les couleurs sont définies une seule fois, dans `resources/css/app.css` (bloc `@theme`), et utilisées par les classes Tailwind (`bg-brand`, `text-ink`…). Orange terracotta et anthracite sur blanc chaud : ni bleu ni violet, pour se distinguer des autres groupes. Un thème sombre suit automatiquement le réglage du système.
+
+| Rôle | Nom | Clair | Sombre |
+|---|---|---|---|
+| Couleur principale (boutons, liens, graphique) | `brand` | `#c2410c` | `#fb923c` |
+| Fond léger (formulaire, vignettes) | `brand-soft` | `#feeee2` | `#3b2417` |
+| Texte et bandeaux | `ink` | `#1f2421` | `#f5f2ed` |
+| Fond de page | `paper` | `#faf8f5` | `#1c1917` |
+| Disponible | `ok` | `#15803d` | `#4ade80` |
+
+Contrastes (WCAG AA, 4,5:1 minimum pour le texte) : `brand` sur `paper` 4,9:1 ; `ink` sur `paper` 14,9:1. Polices hébergées avec le site : Bricolage Grotesque (titres) et Instrument Sans (texte).
+
 ## 3. Base de données
 
 ### Tables du CRM utilisées par le site

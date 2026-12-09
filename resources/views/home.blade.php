@@ -16,25 +16,25 @@
 
         {{-- Illustration : tableau de bord du CRM avec un graphique qui se construit --}}
         <svg viewBox="0 0 600 460" role="img" aria-label="Tableau de bord du logiciel InfoTools CRM affichant un graphique des ventes en hausse" class="w-full overflow-hidden rounded-[2rem]">
-            <rect width="600" height="460" fill="#dbe6fd"/>
+            <rect width="600" height="460" fill="#feeee2"/>
             <rect x="40" y="40" width="520" height="380" rx="18" fill="#ffffff"/>
-            <rect x="40" y="40" width="520" height="44" rx="18" fill="#14213d"/>
-            <rect x="40" y="66" width="520" height="18" fill="#14213d"/>
+            <rect x="40" y="40" width="520" height="44" rx="18" fill="#1f2421"/>
+            <rect x="40" y="66" width="520" height="18" fill="#1f2421"/>
             @foreach ([70, 92, 114] as $x)
                 <circle cx="{{ $x }}" cy="62" r="7" fill="{{ ['#f87171', '#f5c451', '#4ade80'][$loop->index] }}"/>
             @endforeach
-            <rect x="64" y="110" width="140" height="64" rx="10" fill="#eef3ff"/>
-            <rect x="230" y="110" width="140" height="64" rx="10" fill="#eef3ff"/>
-            <rect x="396" y="110" width="140" height="64" rx="10" fill="#eef3ff"/>
-            <rect x="80" y="126" width="60" height="10" rx="5" fill="#94a3b8"/>
-            <rect x="80" y="146" width="96" height="16" rx="6" fill="#1d4ed8"/>
-            <rect x="246" y="126" width="60" height="10" rx="5" fill="#94a3b8"/>
+            <rect x="64" y="110" width="140" height="64" rx="10" fill="#fbf4ee"/>
+            <rect x="230" y="110" width="140" height="64" rx="10" fill="#fbf4ee"/>
+            <rect x="396" y="110" width="140" height="64" rx="10" fill="#fbf4ee"/>
+            <rect x="80" y="126" width="60" height="10" rx="5" fill="#a8a29e"/>
+            <rect x="80" y="146" width="96" height="16" rx="6" fill="#c2410c"/>
+            <rect x="246" y="126" width="60" height="10" rx="5" fill="#a8a29e"/>
             <rect x="246" y="146" width="80" height="16" rx="6" fill="#15803d"/>
-            <rect x="412" y="126" width="60" height="10" rx="5" fill="#94a3b8"/>
-            <rect x="412" y="146" width="104" height="16" rx="6" fill="#14213d"/>
-            <line x1="64" y1="390" x2="536" y2="390" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="412" y="126" width="60" height="10" rx="5" fill="#a8a29e"/>
+            <rect x="412" y="146" width="104" height="16" rx="6" fill="#1f2421"/>
+            <line x1="64" y1="390" x2="536" y2="390" stroke="#d6d3d1" stroke-width="2"/>
             @foreach ([90, 120, 105, 150, 140, 175, 200] as $index => $height)
-                <rect class="chart-bar" style="--i: {{ $index }}" x="{{ 80 + $index * 66 }}" y="{{ 388 - $height }}" width="40" height="{{ $height }}" rx="6" fill="{{ $index === 6 ? '#1d4ed8' : '#93b4f8' }}"/>
+                <rect class="chart-bar" style="--i: {{ $index }}" x="{{ 80 + $index * 66 }}" y="{{ 388 - $height }}" width="40" height="{{ $height }}" rx="6" fill="{{ $index === 6 ? '#c2410c' : '#f4b183' }}"/>
             @endforeach
         </svg>
     </section>
@@ -113,7 +113,7 @@
                     </div>
 
                     @php
-                        $fieldClass = 'mt-1.5 block w-full rounded-xl border-2 border-ink/20 bg-white px-4 py-3 text-[#14213d] focus:border-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/30';
+                        $fieldClass = 'mt-1.5 block w-full rounded-xl border-2 border-ink/20 bg-white px-4 py-3 text-[#1f2421] focus:border-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/30';
                     @endphp
 
                     <div>

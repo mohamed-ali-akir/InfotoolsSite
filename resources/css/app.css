@@ -10,15 +10,17 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-/* Charte InfoTools : bleu « technologie » sur fond clair. */
+/* Charte InfoTools : orange terracotta et anthracite sur blanc chaud
+   (ni bleu ni violet, pour se distinguer des autres groupes).
+   Contrastes vérifiés (WCAG AA) : brand sur paper 4,9:1, ink sur paper 14,9:1. */
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Bricolage Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 
-    --color-ink: #14213d;
-    --color-paper: #f5f7fb;
-    --color-brand: #1d4ed8;
-    --color-brand-soft: #dbe6fd;
+    --color-ink: #1f2421;
+    --color-paper: #faf8f5;
+    --color-brand: #c2410c;
+    --color-brand-soft: #feeee2;
     --color-ok: #15803d;
     --color-warn: #f5c451;
 }
@@ -61,9 +63,10 @@ html {
 /* Thème sombre : on inverse les couleurs de base selon le réglage du système. */
 @media (prefers-color-scheme: dark) {
     :root {
-        --color-ink: #e8edf7;
-        --color-paper: #0f172a;
-        --color-brand-soft: #1e2b4d;
-        --color-brand: #7aa2ff;
+        --color-ink: #f5f2ed;
+        --color-paper: #1c1917;
+        --color-brand-soft: #3b2417;
+        --color-brand: #fb923c;
+        --color-ok: #4ade80;
     }
 }
