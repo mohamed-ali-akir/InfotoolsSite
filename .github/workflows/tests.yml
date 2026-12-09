@@ -164,16 +164,19 @@ jobs:
       - name: Dépendances Composer (composer.lock)
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Tests
-        run: php artisan test
-
-      - name: Préparer .env et base SQLite (chemin Windows absolu)
+      - name: Préparer .env (chemin Windows absolu vers la base SQLite)
         run: |
           cp .env.example .env
           php artisan key:generate
-          php -r "touch('database/database.sqlite');"
           echo "DB_DATABASE=\"$(cygpath -m "$PWD/database/database.sqlite")\"" >> .env
           grep '^DB_' .env
+
+      - name: Tests
+        run: php artisan test
+
+      - name: Base SQLite et jeu d'essai
+        run: |
+          php -r "touch('database/database.sqlite');"
           php artisan migrate:fresh --seed --force
           php artisan migrate:status
           ! php artisan migrate:status | grep -q Pending
