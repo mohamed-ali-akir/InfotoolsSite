@@ -174,10 +174,10 @@ jobs:
       - name: Tests
         run: php artisan test
 
-      - name: Base SQLite et jeu d'essai
+      - name: Installation en une commande (composer setup), comme sur Herd
         run: |
-          php -r "touch('database/database.sqlite');"
-          php artisan migrate:fresh --seed --force
+          composer setup
+          test -f database/database.sqlite
           php artisan migrate:status
           ! php artisan migrate:status | grep -q Pending
 

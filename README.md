@@ -26,10 +26,22 @@ git clone https://github.com/mohamed-ali-akir/InfotoolsSite.git
 
 Prérequis : PHP ≥ 8.4.1 avec les extensions `pdo_sqlite` (ou `pdo_mysql`), `mbstring`, `xml` ; Composer ; Node.js ≥ 20 (seulement pour recompiler le CSS et le JS).
 
+**Installation en une commande** (premier lancement, Herd ou autre) :
+
 ```bash
-composer install
-cp .env.example .env
-php artisan key:generate
+composer setup
+```
+
+Elle installe les dépendances, crée `.env` et la clé, crée la base SQLite avec le jeu d’essai si elle n’existe pas, applique les migrations et vide les caches. Sur une base existante (celle du site ou celle du CRM), elle ne fait qu’ajouter les nouvelles migrations : elle n’efface jamais de données. Une ancienne base du site, d’avant l’alignement sur le schéma du CRM, est renommée en `database.sqlite.ancien` puis recréée.
+
+**Mise à jour** après des corrections publiées sur GitHub :
+
+```bash
+git pull
+```
+
+```bash
+composer mise-a-jour
 ```
 
 Le CRM et le site utilisent **SQLite** tant que le serveur de bases de données (partie SISR) n’est pas prêt. Le site lit `products` et `users` (schéma du CRM) et écrit dans `appointment_requests` et `audit_logs`.
@@ -127,7 +139,7 @@ Le journal d’audit contient alors des `INSERT`, `UPDATE` et `DELETE`, et les d
 php artisan test
 ```
 
-45 tests, 116 assertions, couverture 100 % du dossier `app/` : validation serveur, XSS, injection, limitation de débit, journal d’audit, jeu d’essai, requêtes d’analyse, prix lus dans la colonne `price` du CRM, pages et e-mail. Détail dans [docs/plan-et-rapport-tests-mission3.md](docs/plan-et-rapport-tests-mission3.md).
+48 tests, 128 assertions, couverture 100 % du dossier `app/` : validation serveur, XSS, injection, limitation de débit, journal d’audit, jeu d’essai, requêtes d’analyse, prix lus dans la colonne `price` du CRM, pages et e-mail, installation sans perte de données. Détail dans [docs/plan-et-rapport-tests-mission3.md](docs/plan-et-rapport-tests-mission3.md).
 
 ## Documentation
 
