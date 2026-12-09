@@ -13,4 +13,11 @@ return [
         'trim',
         explode(',', env('VITRINE_FEATURED_SKUS', 'IT-CRM-PRO,IT-FACT,IT-STOCK,IT-MOBILE'))
     ))),
+
+    /*
+    | Fichier SQLite propre au site. « composer setup » ne remplace une ancienne base
+    | (avant l’alignement sur le schéma du CRM) que si c’est ce fichier-là : jamais
+    | celui du CRM. Les tests le remplacent par un fichier temporaire.
+    */
+    'sqlite_site' => database_path('database.sqlite'),
 ];

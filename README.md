@@ -139,7 +139,7 @@ Le journal d’audit contient alors des `INSERT`, `UPDATE` et `DELETE`, et les d
 php artisan test
 ```
 
-49 tests, 132 assertions, couverture 100 % du dossier `app/` : validation serveur, XSS, injection, limitation de débit, journal d’audit, jeu d’essai, requêtes d’analyse, prix lus dans la colonne `price` du CRM, pages et e-mail, installation sans perte de données. Détail dans [docs/plan-et-rapport-tests-mission3.md](docs/plan-et-rapport-tests-mission3.md).
+50 tests, 133 assertions, couverture 100 % du dossier `app/` : validation serveur, XSS, injection, limitation de débit, journal d’audit, jeu d’essai, requêtes d’analyse, prix lus dans la colonne `price` du CRM, pages et e-mail, installation sans perte de données. Détail dans [docs/plan-et-rapport-tests-mission3.md](docs/plan-et-rapport-tests-mission3.md).
 
 ## Documentation
 

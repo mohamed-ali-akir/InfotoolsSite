@@ -29,7 +29,7 @@ Artisan::command('vitrine:installer', function () {
     $isSqlite = config("database.connections.{$connection}.driver") === 'sqlite';
     $file = config("database.connections.{$connection}.database");
 
-    if ($isSqlite && file_exists($file) && realpath($file) === realpath(database_path('database.sqlite'))
+    if ($isSqlite && file_exists($file) && realpath($file) === realpath(config('vitrine.sqlite_site'))
         && Schema::hasTable('migrations')
         && DB::table('migrations')->where('migration', '2026_11_18_000001_create_vitrine_tables')->exists()) {
         DB::disconnect($connection);
