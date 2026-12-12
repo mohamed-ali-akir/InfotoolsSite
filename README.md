@@ -168,3 +168,7 @@ resources/js/app.js         aide à la saisie du formulaire
 routes/web.php              routes du site (dépôt de RDV limité à 5 par minute)
 tests/                      tests Pest (Unit et Feature)
 ```
+
+## Licence
+
+Code sous licence [MIT](LICENSE).
